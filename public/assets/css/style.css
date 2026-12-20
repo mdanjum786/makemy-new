@@ -1,0 +1,376 @@
+*{
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  
+  margin: 0;
+  font-family: 'Arial', sans-serif;
+}
+
+nav {
+  
+  height: 50px;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid black;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  height: 136px;
+  width: 142px; 
+  /* Adjust the width as needed */
+  margin-right: 10px;
+}
+
+.logo span {
+  color: black;
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+.logo span #sports{
+  color: orangered;
+}
+
+.list{
+  display: inline-block;
+  
+}
+
+
+.list1{
+  height: 61px;
+  align-items: center;
+  background-image:linear-gradient(to right,orange,orangered);
+  
+  border-radius: 10px 0px 0px 10px;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+li{
+  margin:10px
+}
+
+
+li a {
+  text-decoration: none;
+  color:white;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+li a:hover{
+  color: black;
+  text-decoration: underline;
+}
+
+
+.slideshow-container {
+  height: 400px;
+  width: 100vw;
+  
+  position: relative;
+  margin: auto;
+}
+
+
+/* Hide the images by default */
+.mySlides {
+  
+  display: none;
+}
+
+.mySlides img{
+  width: auto;
+  height: 400px;
+}
+
+
+/* Next & previous buttons */
+.prev, .next {
+  cursor: pointer;
+  position: absolute;
+  top: 50%;
+  width: auto;
+  margin-top: -22px;
+  padding: 16px;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  transition: 0.6s ease;
+  border-radius: 0 3px 3px 0;
+  user-select: none;
+}
+
+/* Position the "next button" to the right */
+.next {
+  right: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+/* On hover, add a black background color with a little bit see-through */
+.prev:hover, .next:hover {
+  background-color: rgba(0,0,0,0.8);
+}
+
+
+
+
+/* Fading animation */
+.fade {
+  animation-name: fade;
+  animation-duration: 1.5s;
+}
+
+@keyframes fade {
+  from {opacity: .4}
+  to {opacity: 1}
+}
+
+.marquee1{
+  display: inline-block;
+  background-image: linear-gradient(to right,orange,orangered);
+  width: 100%;
+  height: 50px;
+}
+.marquee1 marquee{
+  
+  margin-top: 15px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.marquee1 marquee a{
+  color: white;
+  text-decoration: none;
+}
+
+.container{
+  
+  display: flex;
+  flex-direction: row;
+  height: 450px;
+  width: 100%;
+  
+}
+.content1{
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  
+}
+
+.part1{
+  display: flex;
+  height: 200px;
+  width: 100%;
+}
+.part2{
+  display: flex;
+  height: 200px;
+  width: 100%;
+}
+
+
+.card {
+  justify-content: space-around;
+  margin: 10px;
+  height: 150px;
+  width: 300px;
+  text-align: center;
+  padding: 20px;
+  border-radius: 15px 50px 30px;
+  background-color: orange; /* White card background color */
+  box-shadow: 0 0 10px rgba(212, 80, 3, 0.834);
+}
+
+
+.card img{
+  height: 25px;
+  width: 25px;
+  filter: invert(1);
+}
+
+.card h1 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: white;
+}
+
+.card button{
+  margin-top: 20px;
+  padding: 10px;
+  border-radius: 10px;
+  color: white;
+  background-color: orangered;
+}
+.card:hover{
+  transition: 1s;
+  transform-style: preserve-3d;
+  transform:rotateY(30deg);
+}
+
+.content2{
+  width: 50%;
+  
+}
+
+.content2 .heading{
+  text-align: center;
+  margin-top: 30px;
+  margin-left: 30px;
+  width: 90%;
+  height: 60px;
+  background-image:linear-gradient(to left,orangered,yellow) ;
+  border-radius: 10px 10px 0px 0px ;
+  
+
+}
+
+.content2 .heading h1{
+  margin-top: 20px;
+  color: white;
+}
+
+.content2 .newsheadline{
+  overflow: hidden;
+  margin-left: 30px;
+  width: 90%;
+  height: 300px;
+  
+}
+.marquee {
+  animation: marquee 10s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+.news {
+  padding: 2px;
+  text-align: center;
+  border-bottom: 2px dotted black;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+}
+.news a{
+  color: black;
+  text-decoration: none;
+}
+
+.info{
+  margin-left: 10px;
+  justify-content: center;
+  align-items: center;
+  height: auto;
+  width: 100%;
+  
+  font-family:Arial, Helvetica, sans-serif;
+  
+}
+
+.info h3{
+  text-align: center;
+   
+}
+
+.info p{
+   
+ margin: 50px;
+ }
+
+.marquee2 {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.marquee-content {
+  display: inline-block;
+  animation: marqueeAnimation 15s linear infinite;
+}
+
+@keyframes marqueeAnimation {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Adjust the styles based on your requirements */
+.marquee-content img {
+  border-radius: 50%;
+  width: 150px; /* Set your image width */
+  height: 150px; /* Maintain aspect ratio */
+  margin-right: 10px; 
+  filter: grayscale(100%);/* Adjust spacing between images */
+}
+
+.marquee-content img:hover{
+  filter: grayscale(0%);
+}
+
+footer {
+  background-color: #333; /* Grey background color */
+  color: #fff; /* White text color */
+  padding: 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-part {
+  flex: 1;
+  padding: 10px;
+}
+
+.footer-part h2 {
+  margin-bottom: 10px;
+}
+
+.footer-part ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-part li {
+  font-size: 12px;
+  list-style-type: disc;
+  margin-bottom: 5px;
+}
+.footer-part li:hover{
+  text-decoration: underline;
+}
+
+.contact-details {
+  display: flex;
+  align-items: center;
+}
+
+.contact-details i {
+  margin-right: 5px;
+}

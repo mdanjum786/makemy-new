@@ -1,0 +1,23 @@
+
+@extends('front.layouts.layout2')
+
+@section('content')
+
+<link rel="stylesheet" id="color33" href="{{asset('assets/front')}}/css/default.css">
+
+<div class="container mb-3 mt-3">
+    <div class="row">
+        <div class="col-12">
+            <h3>Privacy Policy</h3>
+            <div>
+                {!! $privacy->privacy !!}
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+
+
+@endpush

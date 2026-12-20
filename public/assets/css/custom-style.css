@@ -1,0 +1,34 @@
+body a{
+	text-decoration: none;
+}
+.event-highlight-list{
+	list-style-type: none; /* Remove bullets */
+    padding: 0;           /* Remove padding */
+    margin: 0; 
+}
+ .event-highlight-list li {
+    display: inline-block;
+    margin-top: 30px;      /* Display list items inline */
+    margin-right: 10px;  /* Add some space between items */
+   /* margin-bottom: 30px;*/
+}
+
+ .event-highlight-list li a {
+   
+   padding: 10px;
+   color:#fff;
+   background-color: #A9A9A9;
+   border-radius: 10px; 
+   text-decoration: none;
+}
+.event-date span{
+	font-weight: 600;
+}
+.btn-apply{
+	margin-top: 30px;
+	background-color: #ff9a00 !important;
+	color:#fff !important;
+}
+.event-date{
+	font-size: 14px;
+}

@@ -1,0 +1,16 @@
+[08-Jun-2026 02:48:29 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/logiconi/makemycareers.com/app/Conversations.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/logiconi/makemycareers.com/app/Conversations.php on line 7
+[08-Jun-2026 02:48:31 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/logiconi/makemycareers.com/app/Messages.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/logiconi/makemycareers.com/app/Messages.php on line 8
+[09-Jun-2026 14:30:48 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/logiconi/makemycareers.com/app/Conversations.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/logiconi/makemycareers.com/app/Conversations.php on line 7
+[09-Jun-2026 14:30:51 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/logiconi/makemycareers.com/app/Messages.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/logiconi/makemycareers.com/app/Messages.php on line 8
