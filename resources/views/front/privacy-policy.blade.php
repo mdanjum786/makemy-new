@@ -1,23 +1,7 @@
-
 @extends('front.layouts.layout2')
+@section('title', 'Privacy policy | MakeMyCareers')
 
 @section('content')
-
-<link rel="stylesheet" id="color33" href="{{asset('assets/front')}}/css/default.css">
-
-<div class="container mb-3 mt-3">
-    <div class="row">
-        <div class="col-12">
-            <h3>Privacy Policy</h3>
-            <div>
-                {!! $privacy->privacy !!}
-            </div>
-        </div>
-    </div>
-</div>
+@include('front.partials.page-top', ['title' => 'Privacy policy'])
+<section class="section"><div class="container"><div class="rich">{!! $privacy->privacy ?? '' !!}</div></div></section>
 @endsection
-
-@push('scripts')
-
-
-@endpush

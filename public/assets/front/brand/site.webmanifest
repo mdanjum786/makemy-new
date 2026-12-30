@@ -1,0 +1,13 @@
+{
+  "name": "MakeMyCareers",
+  "short_name": "MakeMyCareers",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#12234a",
+  "icons": [
+    { "src": "android-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "android-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "android-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

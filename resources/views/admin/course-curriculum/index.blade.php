@@ -99,7 +99,7 @@
                   
                   $.ajax({
                       type: 'DELETE',
-                      url: "{{ route('admin.course-curriculum.destroy', '') }}/" + id,
+                      url: "{{ url('admin/course-curriculum') }}/" + id,
                       success: function(res) {
                           if (res.status) {
                               Swal.fire({

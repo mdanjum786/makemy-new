@@ -13,7 +13,7 @@
         padding: 100px 0 80px;
         color: #fff;
         overflow: hidden;
-        background: linear-gradient(135deg, #37856f 0%, #ff6b35 100%);
+        background: linear-gradient(135deg, #12234a 0%, #0646a0 100%);
     }
     .internship-hero.has-banner {
         background: none;
@@ -28,7 +28,7 @@
     .hero-overlay {
         position: absolute;
         inset: 0;
-        background: linear-gradient(135deg, rgba(55,133,111,.82) 0%, rgba(255,107,53,.75) 100%);
+        background: linear-gradient(135deg, rgba(18,35,74,.82) 0%, rgba(6,70,160,.75) 100%);
     }
     .internship-hero-content {
         position: relative;
@@ -51,11 +51,11 @@
     .section-title span {
         display: inline-block;
         font-size: 1.1rem; font-weight: 600;
-        color: #ff6b35; text-transform: uppercase;
+        color: #0646a0; text-transform: uppercase;
         letter-spacing: 2px; margin-bottom: 15px;
     }
     .section-title h2 { font-size: 2.8rem; font-weight: 700; color: #333; margin-bottom: 20px; }
-    .section-title h2 span { color: #37856f; font-size: inherit; text-transform: none; letter-spacing: normal; }
+    .section-title h2 span { color: #12234a; font-size: inherit; text-transform: none; letter-spacing: normal; }
     .section-title p { font-size: 1.1rem; color: #666; max-width: 700px; margin: 0 auto; }
 
     /* ── Feature Cards ────────────────────────────────────────── */
@@ -65,13 +65,13 @@
         transition: all .4s ease; height: 100%;
         text-align: center; border: 2px solid transparent;
     }
-    .feature-card:hover { transform: translateY(-15px); box-shadow: 0 20px 60px rgba(0,0,0,.15); border-color: #ff6b35; }
+    .feature-card:hover { transform: translateY(-15px); box-shadow: 0 20px 60px rgba(0,0,0,.15); border-color: #0646a0; }
     .feature-icon {
         width: 100px; height: 100px; margin: 0 auto 25px;
-        background: linear-gradient(135deg,#ff6b35,#37856f);
+        background: linear-gradient(135deg,#0646a0,#12234a);
         border-radius: 20px; display: flex; align-items: center;
         justify-content: center; font-size: 2.5rem; color: #fff;
-        box-shadow: 0 10px 30px rgba(255,107,53,.3); transition: all .3s ease;
+        box-shadow: 0 10px 30px rgba(6,70,160,.3); transition: all .3s ease;
     }
     .feature-card:hover .feature-icon { transform: scale(1.1) rotate(5deg); }
     .feature-card h3 { font-size: 1.5rem; font-weight: 700; color: #333; margin-bottom: 15px; }
@@ -87,7 +87,7 @@
     .benefit-item:hover { transform: translateX(10px); box-shadow: 0 10px 30px rgba(0,0,0,.1); }
     .benefit-icon {
         min-width: 60px; height: 60px;
-        background: linear-gradient(135deg,#37856f,#ff6b35);
+        background: linear-gradient(135deg,#12234a,#0646a0);
         border-radius: 15px; display: flex;
         align-items: center; justify-content: center;
         font-size: 1.8rem; color: #fff; flex-shrink: 0;
@@ -97,7 +97,7 @@
 
     /* ── Stats ────────────────────────────────────────────────── */
     .stats-card {
-        background: linear-gradient(135deg,#37856f,#ff6b35);
+        background: linear-gradient(135deg,#12234a,#0646a0);
         padding: 40px; border-radius: 20px; color: #fff;
         text-align: center; height: 100%;
     }
@@ -115,8 +115,8 @@
         cursor: pointer; display: flex; justify-content: space-between;
         align-items: center; transition: all .3s ease;
     }
-    .faq-question:hover { color: #ff6b35; background: #f9f9f9; }
-    .faq-question i { color: #ff6b35; transition: transform .3s ease; }
+    .faq-question:hover { color: #0646a0; background: #f9f9f9; }
+    .faq-question i { color: #0646a0; transition: transform .3s ease; }
     .faq-question[aria-expanded="true"] i { transform: rotate(180deg); }
     .faq-answer { padding: 0 30px 25px; color: #666; line-height: 1.8; }
 
@@ -125,17 +125,17 @@
     .enquiry-card { background: #fff; padding: 50px; border-radius: 25px; box-shadow: 0 20px 60px rgba(0,0,0,.1); }
     .form-label { font-weight: 600; color: #333; margin-bottom: 10px; display: block; }
     .form-control { border: 2px solid #e9ecef; border-radius: 12px; padding: 15px 20px; font-size: 1rem; transition: all .3s ease; }
-    .form-control:focus { border-color: #ff6b35; box-shadow: 0 0 0 .2rem rgba(255,107,53,.15); }
+    .form-control:focus { border-color: #0646a0; box-shadow: 0 0 0 .2rem rgba(6,70,160,.15); }
     .form-control.is-invalid { border-color: #dc3545; }
     .invalid-feedback { color: #dc3545; font-size: .875rem; margin-top: 5px; }
     .valid-feedback { color: #28a745; font-size: .875rem; margin-top: 5px; }
     .submit-btn {
-        background: linear-gradient(135deg,#ff6b35,#37856f);
+        background: linear-gradient(135deg,#0646a0,#12234a);
         border: none; padding: 15px 40px; font-size: 1.1rem;
         font-weight: 600; color: #fff; border-radius: 12px;
         cursor: pointer; transition: all .3s ease; width: 100%;
     }
-    .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255,107,53,.4); }
+    .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(6,70,160,.4); }
     .submit-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
 
     @media (max-width: 768px) {
@@ -457,20 +457,20 @@ $(document).ready(function() {
         $.post('{{ route("front.internship.send-otp") }}',
             { _token: $('meta[name="csrf-token"]').attr('content'), type, value },
             function(r) {
-                Swal.fire({ icon: r.status ? 'success' : 'error', title: r.status ? 'OTP Sent!' : 'Error!', text: r.msg, confirmButtonColor: '#ff6b35' });
+                Swal.fire({ icon: r.status ? 'success' : 'error', title: r.status ? 'OTP Sent!' : 'Error!', text: r.msg, confirmButtonColor: '#0646a0' });
                 if (r.status && onSuccess) onSuccess();
             }
-        ).fail(() => Swal.fire({ icon: 'error', title: 'Error!', text: 'Failed to send OTP.', confirmButtonColor: '#ff6b35' }));
+        ).fail(() => Swal.fire({ icon: 'error', title: 'Error!', text: 'Failed to send OTP.', confirmButtonColor: '#0646a0' }));
     }
 
     function verifyOtp(type, value, otp, onSuccess) {
         $.post('{{ route("front.internship.verify-otp") }}',
             { _token: $('meta[name="csrf-token"]').attr('content'), type, value, otp },
             function(r) {
-                Swal.fire({ icon: r.status ? 'success' : 'error', title: r.status ? 'Verified!' : 'Error!', text: r.msg, confirmButtonColor: '#ff6b35' });
+                Swal.fire({ icon: r.status ? 'success' : 'error', title: r.status ? 'Verified!' : 'Error!', text: r.msg, confirmButtonColor: '#0646a0' });
                 if (r.status && onSuccess) onSuccess();
             }
-        ).fail(() => Swal.fire({ icon: 'error', title: 'Error!', text: 'Failed to verify OTP.', confirmButtonColor: '#ff6b35' }));
+        ).fail(() => Swal.fire({ icon: 'error', title: 'Error!', text: 'Failed to verify OTP.', confirmButtonColor: '#0646a0' }));
     }
 
     function withLoader(btn, label, fn) {
@@ -481,13 +481,13 @@ $(document).ready(function() {
 
     $('#sendEmailOtpBtn').on('click', function() {
         const email = $('#email').val().trim();
-        if (!emailRegex.test(email)) { Swal.fire({ icon:'error', title:'Error!', text:'Enter a valid email first.', confirmButtonColor:'#ff6b35' }); return; }
+        if (!emailRegex.test(email)) { Swal.fire({ icon:'error', title:'Error!', text:'Enter a valid email first.', confirmButtonColor:'#0646a0' }); return; }
         withLoader($(this), 'Sending...', done => { sendOtp('email', email, () => $('#emailOtpSection').show()); done(); });
     });
 
     $('#verifyEmailOtpBtn').on('click', function() {
         const otp = $('#emailOtp').val().trim();
-        if (otp.length !== 6) { Swal.fire({ icon:'error', title:'Error!', text:'Enter a valid 6-digit OTP.', confirmButtonColor:'#ff6b35' }); return; }
+        if (otp.length !== 6) { Swal.fire({ icon:'error', title:'Error!', text:'Enter a valid 6-digit OTP.', confirmButtonColor:'#0646a0' }); return; }
         withLoader($(this), 'Verifying...', done => {
             verifyOtp('email', $('#email').val().trim(), otp, () => { emailVerified = true; $('#emailOtpSection').hide(); $('#emailVerified').show(); });
             done();
@@ -496,13 +496,13 @@ $(document).ready(function() {
 
     $('#sendPhoneOtpBtn').on('click', function() {
         const phone = $('#phone').val().trim().replace(/\D/g, '');
-        if (!phoneRegex.test(phone)) { Swal.fire({ icon:'error', title:'Error!', text:'Enter a valid 10-digit phone first.', confirmButtonColor:'#ff6b35' }); return; }
+        if (!phoneRegex.test(phone)) { Swal.fire({ icon:'error', title:'Error!', text:'Enter a valid 10-digit phone first.', confirmButtonColor:'#0646a0' }); return; }
         withLoader($(this), 'Sending...', done => { sendOtp('phone', phone, () => $('#phoneOtpSection').show()); done(); });
     });
 
     $('#verifyPhoneOtpBtn').on('click', function() {
         const otp = $('#phoneOtp').val().trim();
-        if (otp.length !== 6) { Swal.fire({ icon:'error', title:'Error!', text:'Enter a valid 6-digit OTP.', confirmButtonColor:'#ff6b35' }); return; }
+        if (otp.length !== 6) { Swal.fire({ icon:'error', title:'Error!', text:'Enter a valid 6-digit OTP.', confirmButtonColor:'#0646a0' }); return; }
         withLoader($(this), 'Verifying...', done => {
             verifyOtp('phone', $('#phone').val().trim().replace(/\D/g, ''), otp, () => { phoneVerified = true; $('#phoneOtpSection').hide(); $('#phoneVerified').show(); });
             done();
@@ -522,14 +522,14 @@ $(document).ready(function() {
         if (!email || !emailRegex.test(email)) {
             $('#email').addClass('is-invalid'); $('#emailError').text('Please enter a valid email'); isValid = false;
         } else if (!emailVerified) {
-            Swal.fire({ icon:'error', title:'Error!', text:'Please verify your email first.', confirmButtonColor:'#ff6b35' }); return;
+            Swal.fire({ icon:'error', title:'Error!', text:'Please verify your email first.', confirmButtonColor:'#0646a0' }); return;
         }
 
         const phone = $('#phone').val().trim().replace(/\D/g, '');
         if (!phone || !phoneRegex.test(phone)) {
             $('#phone').addClass('is-invalid'); $('#phoneError').text('Please enter a valid phone number'); isValid = false;
         } else if (!phoneVerified) {
-            Swal.fire({ icon:'error', title:'Error!', text:'Please verify your phone first.', confirmButtonColor:'#ff6b35' }); return;
+            Swal.fire({ icon:'error', title:'Error!', text:'Please verify your phone first.', confirmButtonColor:'#0646a0' }); return;
         }
 
         const type = $('#internship_type').val();
@@ -550,14 +550,14 @@ $(document).ready(function() {
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             success: function(r) {
                 if (r.status) {
-                    Swal.fire({ icon:'success', title:'Success!', text: r.msg, confirmButtonColor:'#ff6b35' });
+                    Swal.fire({ icon:'success', title:'Success!', text: r.msg, confirmButtonColor:'#0646a0' });
                     form[0].reset();
                     $('.form-control').removeClass('is-valid is-invalid');
                     $('.invalid-feedback,.valid-feedback').text('');
                     $('#emailOtpSection,#phoneOtpSection,#emailVerified,#phoneVerified').hide();
                     emailVerified = false; phoneVerified = false;
                 } else {
-                    Swal.fire({ icon:'error', title:'Error!', text: r.msg, confirmButtonColor:'#ff6b35' });
+                    Swal.fire({ icon:'error', title:'Error!', text: r.msg, confirmButtonColor:'#0646a0' });
                 }
             },
             error: function(xhr) {
@@ -565,7 +565,7 @@ $(document).ready(function() {
                 const msg = Object.keys(errors).length
                     ? Object.values(errors).flat().join('<br>')
                     : (xhr.responseJSON?.msg || 'Please check the form and try again.');
-                Swal.fire({ icon:'error', title:'Validation Error!', html: msg, confirmButtonColor:'#ff6b35' });
+                Swal.fire({ icon:'error', title:'Validation Error!', html: msg, confirmButtonColor:'#0646a0' });
             },
             complete: function() {
                 submitBtn.prop('disabled', false);

@@ -23,6 +23,7 @@ use App\Models\InternshipEnrollment;
 use App\Models\Config;
 use App\Models\PageSetting;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Mail\VerifyEmail;
@@ -107,6 +108,9 @@ class FrontController extends Controller
 
         // Get job guarantee courses
         $jobGuaranteeCourses = JobGuaranteeCourse::active()->ordered()->get();
+
+        // Get internship programs
+        $internships = InternshipProgram::active()->ordered()->limit(3)->get();
         
         return view('front.home', compact(
             'sliders', 
@@ -122,7 +126,8 @@ class FrontController extends Controller
             'testimonials',
             'allCourses',
             'student_profiles_data',
-            'jobGuaranteeCourses'
+            'jobGuaranteeCourses',
+            'internships'
         ));
     }
     public function detail(Request $request, $slug){
@@ -246,19 +251,19 @@ class FrontController extends Controller
             }
             $username = $request->username;
             $type = filter_var($username , FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-            if (Auth::attempt([$type => $request->username, 'password' => $request->password, 'status' => 1])) {
+            if (Auth::attempt([$type => $request->username, 'password' => $request->password, 'status' => 1], $request->boolean('remember'))) {
                 $request->session()->regenerate();
                 return response()->json(
                     [
                         'status'  => true,
-                        'msg' => 'User logged successfully',
+                        'msg' => 'You are logged in.',
                     ],
                 );
             }
             return response()->json(
                     [
                         'status' => false,
-                        'msg' => 'User Credentials is invalid'
+                        'msg' => 'The details are not correct, or the account is not activated yet.'
                     ],
             
             );
@@ -266,7 +271,7 @@ class FrontController extends Controller
             return response()->json(
                 [
                     'status' => false,
-                    'msg' => 'Somthing wrong, please try again!'
+                    'msg' => 'Something went wrong, please try again.'
                 ]
             );
         }
@@ -276,10 +281,11 @@ class FrontController extends Controller
           try{
             $validator = Validator::make($request->all(),
                 [
-                    'name' => 'required',
-                    'username' => 'required|unique:users',
-                    'email' => 'required|email|unique:users',
-                    'password' => 'required'
+                    'name' => 'required|string|max:191',
+                    'username' => ['required', 'regex:/^[A-Za-z0-9._-]{3,50}$/', 'unique:users'],
+                    'email' => 'required|email|max:191|unique:users',
+                    'password' => 'required|string|min:8',
+                    'confirm_password' => 'required|same:password',
                 ]
             );
             if($validator->fails()){
@@ -287,59 +293,90 @@ class FrontController extends Controller
                     [
                         'status' => false,
                         'errors' =>$validator->messages()->get('*'),
-                        'msg' => 'Please validate all fields',
+                        'msg' => 'Please check the form.',
                     ],
                 );
             }
-            $user = new User();
-            $user->name = $request->name;
-            $user->email = $request->email;
-            $user->username = $request->username;
-            $user->password = Hash::make($request->password);
-            $user->role_id = 2;
-            // $user->status = 1;
-             // Mail::to($user->email)->send(new VerifyEmail($user));
-            if($user->save()){
+            // Save and send together: if the email cannot be sent, the account is not kept,
+            // so the student can simply try again.
+            DB::transaction(function () use ($request) {
+                $user = new User();
+                $user->name = $request->name;
+                $user->email = $request->email;
+                $user->username = $request->username;
+                $user->password = Hash::make($request->password);
+                $user->role_id = 2;
+                $user->save();
 
-                $secretKey = 'shamsanjum';
-                $userdata = [
-                    'username' => $user->username,
-                    'email' => $user->email,
-                ];
-
-                // Encrypting user data
-                $token = JWT::encode($userdata, $secretKey, 'HS256');
-                $user->token = $token;
-
-                // Decrypting user data
-               // $decodedData = JWT::decode($token, new Key($secretKey, 'HS256'));
+                $user->token = $this->makeAccountToken($user, 'verify', now()->addDays(3));
                 Mail::to($user->email)->send(new VerifyEmail($user));
-                return response()->json(
-                    [
-                        'status' => true,
-                        'msg' => 'You are successfully registered, Please verify email to activate account',
-                        // 'url' => url('/') . '/thankyou/' . md5($user->id)
-                    ],
-                );
-            }
-          return response()->json(
+            });
+
+            return response()->json(
                 [
-                    'status' => false,
-                    'msg' => 'You are successfully registered ',
-                    'error' => 'Something wrong, please try again!'
+                    'status' => true,
+                    'msg' => 'You are registered. Please open the link we emailed you to activate your account.',
                 ],
             );
-          
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
+            report($e);
             return response()->json(
                 [
                     'status' => false,
-                    'msg' => 'Somthing wrong, please try again!',
-                    'error' => $e->getMessage()
+                    'msg' => 'Something went wrong, please try again.',
                 ]
             );
         }
     }
+
+    /**
+     * Links sent by email carry a signed token. The key comes from APP_KEY, never from the code.
+     */
+    private function accountTokenKey(): string
+    {
+        return hash_hmac('sha256', 'account-link', (string) config('app.key'));
+    }
+
+    private function passwordFingerprint(User $user): string
+    {
+        return hash_hmac('sha256', (string) $user->password, $this->accountTokenKey());
+    }
+
+    private function makeAccountToken(User $user, string $purpose, $expiresAt): string
+    {
+        $data = [
+            'sub' => (string) $user->id,
+            'email' => $user->email,
+            'purpose' => $purpose,
+            'exp' => $expiresAt->getTimestamp(),
+        ];
+        if ($purpose === 'reset') {
+            // Changes with the password, so a reset link works only once.
+            $data['pwd'] = $this->passwordFingerprint($user);
+        }
+
+        return JWT::encode($data, $this->accountTokenKey(), 'HS256');
+    }
+
+    /** Returns the user the token was made for, or null if it is wrong, expired or already used. */
+    private function userFromAccountToken(?string $token, string $purpose): ?User
+    {
+        try {
+            $data = JWT::decode((string) $token, new Key($this->accountTokenKey(), 'HS256'));
+        } catch (\Throwable $e) {
+            return null;
+        }
+        if (($data->purpose ?? null) !== $purpose) {
+            return null;
+        }
+        $user = User::where('id', $data->sub ?? 0)->where('email', $data->email ?? '')->first();
+        if ($user && $purpose === 'reset' && !hash_equals($this->passwordFingerprint($user), (string) ($data->pwd ?? ''))) {
+            return null;
+        }
+
+        return $user;
+    }
+
     public function validateUsername(Request $request)
     {
         $username = $request->get('username');
@@ -363,32 +400,16 @@ class FrontController extends Controller
         
     }
     public function verifyUserByToken(Request $request, $token){
-        try{
-
-           
-            $secretKey = 'shamsanjum';
-            $userdata = JWT::decode($token, new Key($secretKey, 'HS256'));
-            $user = User::where('email', $userdata->email)->first();
-            if($user){
-                if($user->status){
-                     return redirect()->route('front.user.verified-user')->with(['msg' => 'User already verified', 'status' => true]);
-                }
-                $user->status = 1;
-                $user->save();
-                 return redirect()->route('front.user.verified-user')->with(['msg' => 'User verified successfully', 'status' => true]);
-            }
-            return redirect()->route('front.user.verified-user')->with(['msg' => 'Ivalid token', 'status' => true]);
-
-            // if($user)
-            // echo "<pre>";
-            // print_r($userdata);
-            // dd($userdata);
-             return redirect()->route('front.user.verified-user')->with(['msg' => 'user verified successfully', 'status' => false]);
-
-        }catch(\Exception $e){
-            return redirect()->route('front.user.verified-user')->with(['msg' => 'Ivalid token', 'status' => false]);
+        $user = $this->userFromAccountToken($token, 'verify');
+        if(!$user){
+            return redirect()->route('front.user.verified-user')->with(['msg' => 'This link is not valid or has expired. Use "Forgot password" on the login page to get a new one.', 'status' => false]);
         }
-      
+        if($user->status){
+            return redirect()->route('front.user.verified-user')->with(['msg' => 'Your account is already active. You can log in.', 'status' => true]);
+        }
+        $user->status = 1;
+        $user->save();
+        return redirect()->route('front.user.verified-user')->with(['msg' => 'Your account is active. You can log in now.', 'status' => true]);
     }
     public function verified_user(Request $request){
         return view('front.user.verified-user');
@@ -401,23 +422,12 @@ class FrontController extends Controller
         try{
             $user = User::where('email',$request->email)->first();
             if($user){
-                $secretKey = 'shamsanjum';
-                $userdata = [
-                    'username' => $user->username,
-                    'email' => $user->email,
-                ];
-
-                // Encrypting user data
-                $token = JWT::encode($userdata, $secretKey, 'HS256');
-                $user->token = $token;
-
-                // Decrypting user data
-               // $decodedData = JWT::decode($token, new Key($secretKey, 'HS256'));
+                $user->token = $this->makeAccountToken($user, 'reset', now()->addHour());
                 Mail::to($user->email)->send(new ForgetPassword($user));
                  return response()->json(
                     [
                         'status' => true,
-                        'msg' => 'We have sent email to reset password.',
+                        'msg' => 'We have emailed you a link to set a new password. It works for one hour.',
                         // 'url' => url('/') . '/thankyou/' . md5($user->id)
                     ],
                 );
@@ -430,11 +440,12 @@ class FrontController extends Controller
                     ],
             );
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
+            report($e);
              return response()->json(
                     [
                         'status' => false,
-                        'msg' => 'Something wrong, please try again!',
+                        'msg' => 'Something went wrong, please try again.',
                         // 'url' => url('/') . '/thankyou/' . md5($user->id)
                     ],
             );
@@ -449,89 +460,96 @@ class FrontController extends Controller
     }
 
     public function reset_password(Request $request){
-         try{
-            $secretKey = 'shamsanjum';
-            $token = $request->token;
-            $userdata = JWT::decode($token, new Key($secretKey, 'HS256'));
-            $user = User::where('email', $userdata->email)->first();
-            if($user){
-                $user->status = 1;
-                $user->password = Hash::make($request->password);
-                $user->save();
-                 return response()->json(
+        $validator = Validator::make($request->all(), [
+            'password' => 'required|string|min:6',
+            'confirm_password' => 'required|same:password',
+        ]);
+        if($validator->fails()){
+            return response()->json(
+                [
+                    'status' => false,
+                    'errors' => $validator->messages()->get('*'),
+                    'msg' => 'Please check the password fields.',
+                ],
+            );
+        }
+        try{
+            $user = $this->userFromAccountToken($request->token, 'reset');
+            if(!$user){
+                return response()->json(
                     [
-                        'status' => true,
-                        'msg' => 'Password reset successfully',
-                        // 'url' => url('/') . '/thankyou/' . md5($user->id)
+                        'status' => false,
+                        'msg' => 'This link is not valid or has expired. Please ask for a new one.',
                     ],
                 );
             }
+            // Opening the emailed link also proves the address, so this activates the account.
+            $user->status = 1;
+            $user->password = Hash::make($request->password);
+            $user->save();
             return response()->json(
-                    [
-                        'status' => false,
-                        'msg' => 'User not found',
-                        // 'url' => url('/') . '/thankyou/' . md5($user->id)
-                    ],
-                );
-          
-        }catch(\Exception $e){
+                [
+                    'status' => true,
+                    'msg' => 'Your password is changed. You can log in now.',
+                ],
+            );
+        }catch(\Throwable $e){
+            report($e);
             return response()->json(
-                    [
-                        'status' => false,
-                        'msg' => 'User not found',
-                        // 'url' => url('/') . '/thankyou/' . md5($user->id)
-                    ],
-                );
+                [
+                    'status' => false,
+                    'msg' => 'Something went wrong, please try again.',
+                ],
+            );
         }
     }
     public function dashboard(){
-         return view('front.user.dashboard');
+        $enrolled = InternshipEnrollment::where('user_id', Auth::id())->where('payment_status', 'paid')->count();
+        $enquiries = Enquiry::where('user_id', Auth::id())->latest('id')->limit(4)->get();
+        return view('front.user.dashboard', compact('enrolled', 'enquiries'));
     }
     public function profile(Request $request){
          return view('front.user.profile');
     }
     public function update_profile(Request $request){
-        try{
-            $user = auth()->user();
-            $user_data = $request->all();
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:191',
+            'phone' => ['required', 'regex:/^[0-9+ \-]{10,16}$/'],
+            'bio' => 'nullable|string|max:1000',
+            'profile_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'msg' => 'Please check your details.',
+                'errors' => $validator->errors(),
+            ]);
+        }
+        try {
+            $user = Auth::user();
+            $oldPhoto = null;
             if ($request->hasFile('profile_image')) {
-                $image_name = 'profile-' .Auth::user()->username . Auth::user()->id  . time() . '.' . $request->profile_image->extension();  
-               $request->profile_image->move(public_path('assets/images/profile'), $image_name);
-               $user->profile_image = $image_name;
-            }
-            if(!empty($request->image)){
-                $user->password = Hash::make($request->password);
+                $photo = 'user_' . $user->id . '_' . time() . '.' . $request->file('profile_image')->extension();
+                $request->file('profile_image')->move(public_path('assets/images/users'), $photo);
+                $oldPhoto = $user->avatar;
+                $user->avatar = $photo;
             }
             $user->name = $request->name;
-            $user->contact_no = $request->contact_no;
-            $user->whatsapp_no = $request->whatsapp_no;
-            if($user->save()){
-                return response()->json(
-                    [
-                        'status' => true,
-                        'msg' => 'Profile updated successfully',
-                        // 'url' => url('/') . '/thankyou/' . md5($user->id)
-                    ],
-                );
-            }
-            return response()->json(
-                    [
-                        'status' => false,
-                        'msg' => 'Something wrong, please try again!',
-                        // 'url' => url('/') . '/thankyou/' . md5($user->id)
-                    ],
-                );
+            $user->phone = $request->phone;
+            $user->bio = $request->bio;
+            $user->save();
 
-        }catch(\Exception $e){
-            return response()->json(
-                    [
-                        'status' => false,
-                        'msg' => 'Something wrong, please try again!',
-                        // 'url' => url('/') . '/thankyou/' . md5($user->id)
-                    ],
-                );
+            if ($oldPhoto && is_file(public_path('assets/images/users/' . basename($oldPhoto)))) {
+                unlink(public_path('assets/images/users/' . basename($oldPhoto)));
+            }
+
+            return response()->json(['status' => true, 'msg' => 'Your profile is saved.']);
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['status' => false, 'msg' => 'Something went wrong, please try again.']);
         }
     }
+
     public function my_properties(Request $request){
         $properties = Property::with(['amenities','category', 'location', 'region', 'developer', 'galleries'])
         ->where('user_id', Auth::user()->id)->get()->toArray();
@@ -920,7 +938,8 @@ class FrontController extends Controller
         $courses = $query->paginate(12);
 
         $pageSetting = PageSetting::forPage('course_list');
-        return view('front.course-list', compact('courses', 'pageSetting'));
+        $jobCourses = JobGuaranteeCourse::active()->ordered()->get();
+        return view('front.course-list', compact('courses', 'jobCourses', 'pageSetting'));
     }
        public function course_detail(Request $request, $slug){
         $course = Course::with(['category', 'galleries', 'activeCurriculums','instructor'])
@@ -949,8 +968,11 @@ class FrontController extends Controller
     {
         $blogs = Blog::with(['author', 'category'])
             ->where('status', 1)
+            ->when($request->search, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
+            ->when($request->category, fn ($query, $category) => $query->where('category_id', $category))
             ->orderBy('id', 'desc')
-            ->paginate(9);
+            ->paginate(9)
+            ->withQueryString();
 
         // Get recent blogs for sidebar
         $recentBlogs = Blog::with(['author'])
@@ -1135,7 +1157,9 @@ class FrontController extends Controller
     // Enquiry Form Methods
     public function enquiry_form()
     {
-        return view('front.user.enquiry-form');
+        $courseNames = JobGuaranteeCourse::where('status', 1)->pluck('name')
+            ->merge(Course::where('status', 1)->pluck('name'))->unique()->sort()->values();
+        return view('front.user.enquiry-form', compact('courseNames'));
     }
 
     public function submit_enquiry(Request $request)
@@ -1341,9 +1365,8 @@ class FrontController extends Controller
      */
     public function internship()
     {
-        $config_data = \App\Models\Config::first();
-        $internship  = InternshipProgram::active()->ordered()->first();
-        return view('front.internship', compact('config_data', 'internship'));
+        // The old single page showed one program and its own form. The list has every program.
+        return redirect()->route('front.internship.list');
     }
 
     /**
@@ -1722,6 +1745,8 @@ class FrontController extends Controller
                 auth()->loginUsingId($data['user_id']);
             }
 
+            $request->session()->put('paid_enrollment', $enrollment->id);
+
             \Log::info('Internship payment verified', ['enrollment_id' => $enrollment->id]);
 
             return response()->json([
@@ -1741,7 +1766,14 @@ class FrontController extends Controller
      */
     public function internship_enrollment_success(Request $request, $enrollmentId)
     {
-        $enrollment  = InternshipEnrollment::with(['program', 'user'])->findOrFail($enrollmentId);
+        // A receipt is private: only the student it belongs to, or the person who has just paid, may open it.
+        $justPaid = (int) $request->session()->get('paid_enrollment') === (int) $enrollmentId;
+        if (!$justPaid && !Auth::check()) {
+            return redirect()->route('front.login');
+        }
+        $enrollment  = InternshipEnrollment::with(['program', 'user'])
+            ->when(!$justPaid, fn ($query) => $query->where('user_id', Auth::id()))
+            ->findOrFail($enrollmentId);
         $config_data = Config::first();
         return view('front.internship-enrollment-success', compact('enrollment', 'config_data'));
     }
@@ -1776,7 +1808,8 @@ class FrontController extends Controller
 
         if ($certificate->certificate_file) {
             $path = public_path('assets/certificates/' . $certificate->certificate_file);
-            if (file_exists($path)) {
+            // Certificates made in the admin panel are web pages, so those use the page below.
+            if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'pdf' && file_exists($path)) {
                 return response()->download($path, 'Certificate-' . $certificate->certificate_number . '.pdf');
             }
         }

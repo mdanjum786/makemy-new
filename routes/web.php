@@ -89,8 +89,9 @@ Route::get('/validate-email',[FrontController::class, 'validateEmail'])->name('f
 Route::get('/verify/{token}',[FrontController::class, 'verifyUserByToken'])->name('front.verifyUserByToken');
 
 Route::get('/',[FrontController::class, 'index'])->name('home');
-Route::get('/detail/{slug}',[FrontController::class, 'detail'])->name('front.detail');
-Route::get('/properties',[FrontController::class, 'propertyList'])->name('front.list');
+// Old property pages: their tables no longer exist, so visitors go to the courses instead
+Route::redirect('/detail/{slug}', '/course')->name('front.detail');
+Route::redirect('/properties', '/course')->name('front.list');
 
 Route::post('auth-user',[FrontController::class, 'userAuth'])->name('front.auth-user');
 //propertyList
@@ -204,7 +205,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin.auth'], function(){
     Route::post('/course/bulk-action',  [CourseController::class, 'bulk_action'])->name('admin.course.bulk-action');
 
     //Course Curriculum
-    Route::resource('course-curriculum', CourseCurriculumController::class);
+    Route::resource('course-curriculum', CourseCurriculumController::class)->names('admin.course-curriculum');
     Route::post('/course-curriculum/update-status',  [CourseCurriculumController::class, 'update_status'])->name('admin.course-curriculum.update-status');
 
     // Job Guarantee Courses Routes
@@ -377,7 +378,7 @@ Route::group( ['middleware' => 'front.auth'], function(){
   Route::post('/upload-resume',  [FrontController::class, 'upload_resume'])->name('front.upload-resume');
   Route::post('/delete-resume',  [FrontController::class, 'delete_resume'])->name('front.delete-resume');
   Route::get('/enquiry-form',  [FrontController::class, 'enquiry_form'])->name('front.enquiry-form');
-  Route::get('/wishlist',  [FrontController::class, 'fav_list'])->name('front.fav_list');
+  Route::redirect('/wishlist', '/dashboard')->name('front.fav_list');
 
   // Internship: user dashboard & certificate
   Route::get('/my-internships', [FrontController::class, 'my_internships'])->name('front.internship.my-internships');

@@ -124,11 +124,11 @@
 										<div class="alert alert-info mb-2">
 											<strong>Online Fees:</strong>
 											@if($course->online_fees)
-												<span style="font-size: 18px; color: #007bff; font-weight: bold;">
+												<span style="font-size: 18px; color: inherit; font-weight: bold;">
 													{{ $course->formatted_online_fees }}
 												</span>
 											@else
-												<span class="text-muted">Free</span>
+												<span>Free</span>
 											@endif
 										</div>
 									</div>
@@ -138,11 +138,11 @@
 										<div class="alert alert-warning mb-2">
 											<strong>Offline Fees:</strong>
 											@if($course->offline_fees)
-												<span style="font-size: 18px; color: #ff9800; font-weight: bold;">
+												<span style="font-size: 18px; color: inherit; font-weight: bold;">
 													{{ $course->formatted_offline_fees }}
 												</span>
 											@else
-												<span class="text-muted">Free</span>
+												<span>Free</span>
 											@endif
 										</div>
 									</div>
@@ -152,11 +152,11 @@
 										<div class="alert alert-secondary mb-2">
 											<strong>General Fees:</strong>
 											@if($course->fees)
-												<span style="font-size: 18px; color: #6c757d; font-weight: bold;">
+												<span style="font-size: 18px; color: inherit; font-weight: bold;">
 													{{ $course->fees ? '₹' . number_format($course->fees, 0, '.', ',') : 'Free' }}
 												</span>
 											@else
-												<span class="text-muted">Free</span>
+												<span>Free</span>
 											@endif
 										</div>
 									</div>

@@ -1,171 +1,25 @@
+@extends('front.layouts.layout2')
+@section('title', 'Forgot password | MakeMyCareers')
 
-  @extends('front.layouts.layout2')
-
-  @section('content')
- 
-<style type="text/css">
-   /* :root {
-            --primary-color: #0d6efd;
-            --error-color: #dc3545;
-            --success-color: #198754;
-        }
-
-        body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-        }
-*/
-        .form-container {
-            max-width: 400px;
-            margin: 2rem auto;
-            padding: 2.5rem;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            background-color: #ffffff;
-            transition: transform 0.3s ease;
-        }
-
-        .form-container:hover {
-            transform: translateY(-5px);
-        }
-
-        .form-label {
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: #344767;
-        }
-
-        .form-control {
-            padding: 0.75rem 1rem;
-            border: 2px solid #e9ecef;
-            transition: all 0.3s ease;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.25rem rgba(13,110,253,.15);
-        }
-
-        .password-wrapper {
-            position: relative;
-        }
-
-
-
-        .password-strength {
-            height: 5px;
-            margin-top: 5px;
-            border-radius: 3px;
-            transition: all 0.3s ease;
-        }
-
-        .error-message {
-            color: var(--error-color);
-            font-size: 0.875rem;
-            margin-top: 0.25rem;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .success-message {
-       
-            margin-top: 1rem;
-            animation: slideIn 0.5s ease;
-        }
-
-        .btn-primary {
-            padding: 0.75rem 2rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(13,110,253,.2);
-        }
-
-        .form-check-input:checked {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-
-        .loading {
-            display: none;
-            margin-left: 8px;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-20px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .input-group-text {
-            background-color: #f8f9fa;
-            border: 2px solid #e9ecef;
-            border-right: none;
-        }
-
-        .form-control.is-invalid {
-            border-color: var(--error-color);
-            background-image: none;
-        }
-
-        .form-control.is-valid {
-            border-color: var(--success-color);
-            background-image: none;
-        }
-
-        .progress {
-            height: 4px;
-            margin-top: 0.5rem;
-        }
-
-        .error-msg{
-            color:red;
-            font-size: 13px;
-        }
-</style>
-
-<div class="container">
-        <div class="form-container">
-            <h5 class="text-center mb-4"><b>Forget Password</b></h5>
-            <form id="forget-password" class="forget-password" autocomplete="off">
-                @csrf
-
-                <div class="mb-3 error-parent">
-                  <!--   <label for="username" class="form-label">Email</label> -->
-                    <input type="text" class="form-control" id="username" name="email" 
-                           placeholder="Email" autocomplete="off" >
-                    <div class="error-message error-msg" id="usernameError"></div>
-                </div>
-
-
-                <button type="submit" class="btn  w-100" id="submitBtn" style="background: #1ec28e;color:#fff">
-                   Submit
-                    <span class="loading">
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                    </span>
-                </button>
-
-                <div class=" success-message res-msg" id="successMessage" role="alert">
-                 
-                </div>
-            </form>
-        </div>
+@section('content')
+<section class="section bg-soft"><div class="container"><div class="row justify-content-center"><div class="col-md-8 col-lg-5">
+    <h1 class="h2 mb-4">Forgot password</h1>
+    <div class="form-card border">
+    <p>Enter your email address and we will send you a link to set a new password.</p>
+    <form id="forget-password" autocomplete="off">
+        @csrf
+        <div class="mb-3 error-parent"><label class="form-label" for="email">Email address</label><input class="form-control" type="email" id="email" name="email" autocomplete="email"><div class="error-msg"></div></div>
+        <button type="submit" class="btn btn-accent w-100 mb-3">Send link<span class="loading ms-2" style="display:none"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span></span></button>
+        <div class="res-msg" role="status"></div>
+    </form>
     </div>
+</div></div></div></section>
+@endsection
 
-
- 
-  @endsection
-  @push('scripts')
+@push('styles')
+<style>.error-msg,label.error{color:#b3261e;font-size:14px}.res-msg .success{color:#0a4d2a}</style>
+@endpush
+@push('scripts')
     <script type="text/javascript">
         $('#forget-password').validate({
             rules:{

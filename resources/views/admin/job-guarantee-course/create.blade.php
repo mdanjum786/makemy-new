@@ -89,6 +89,7 @@
 						</div>
 
 						<!-- Salary Range -->
+						<p class="text-muted small mb-2">Enter both amounts for the same period. Below 2,00,000 shows as "a month" on the website, 2,00,000 or more as "a year".</p>
 						<div class="row">
 							<div class="col-md-6">
 								<div class="mb-3">

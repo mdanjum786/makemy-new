@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>@yield('title', 'Admin') | makemycarrier </title>
+  <title>@yield('title', 'Admin') | MakeMyCareers</title>
+  <link rel="icon" href="{{ asset('favicon.ico') }}">
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
   <!-- Google Font: Source Sans Pro -->
@@ -26,6 +27,14 @@
 
     }
   </style>
+<style>
+  /* Phones: wide tables scroll inside their own box, so the page itself stays in place */
+  @media (max-width: 991px) {
+    .content-wrapper .card-body, .content-wrapper .dataTables_wrapper, .content-wrapper .table-wrap { overflow-x: auto; }
+    .content-wrapper .dt-buttons, .content-wrapper .btn-toolbar { flex-wrap: wrap; }
+    .content-wrapper { overflow-x: clip; }
+  }
+</style>
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
 <!-- Site wrapper -->
@@ -47,8 +56,8 @@
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="{{url('/')}}" class="brand-link">
-      <img src="{{asset('/')}}assets/images/{{$config_data->logo ?? '' }}" alt="makemycarrier" class="brand-image img-circle elevation-3" style="opacity: .8">
-      <span class="brand-text font-weight-light">makemycarrier</span>
+      <img src="{{ asset('assets/front/brand/round-icon.svg') }}" alt="" class="brand-image">
+      <span class="brand-text">MakeMyCareers</span>
     </a>
 
     <!-- Sidebar -->
@@ -751,5 +760,14 @@
 @stack('scripts')
 @stack('custom-scripts')
 
+<script>
+  document.querySelectorAll('.content-wrapper table').forEach(function (table) {
+    if (table.closest('.card-body, .dataTables_wrapper, .table-responsive, .note-editor, .table-wrap')) return;
+    var box = document.createElement('div');
+    box.className = 'table-wrap';
+    table.parentNode.insertBefore(box, table);
+    box.appendChild(table);
+  });
+</script>
 </body>
 </html>

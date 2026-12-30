@@ -171,7 +171,7 @@ $(document).ready(function() {
         }).then((result) => {
             if (result.isConfirmed) {
                 const form = $('#impersonateForm');
-                form.attr('action', '{{ route("admin.user.login-as", "") }}/' + userId);
+                form.attr('action', '{{ url("admin/user/login-as") }}/' + userId);
                 form.submit();
             }
         });
@@ -195,7 +195,7 @@ $(document).ready(function() {
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
-                    url: '{{route("admin.user.delete", "")}}/' + userId,
+                    url: '{{ url("admin/user/delete") }}/' + userId,
                     type: 'DELETE',
                     success: function(res) {
                         if(res.status) {

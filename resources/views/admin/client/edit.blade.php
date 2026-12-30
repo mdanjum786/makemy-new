@@ -1,6 +1,6 @@
 
 @extends('admin.layouts.master-layouts')
-@section('title', 'Edit Amenity')
+@section('title', 'Edit Client')
 
 @section('content')
 <style type="text/css">
@@ -25,33 +25,37 @@
         }
     </style>
 	<div style="display:flex;justify-content: space-between;">
-	<h5>Edit Amenity</h5>
-	<div style="display:flex;">
-    <a href="{{route('admin.amenity.add')}}" style="margin-right:10px" class="btn btn-primary">Add Amenity</a>
-    <a href="{{route('admin.amenity.list')}}" class="btn btn-primary">View Amenity</a>
-    </div>
+	<h5>Edit Client</h5>
+	<a href="{{route('admin.client.list')}}" class="btn btn-primary">View Client</a>
 	</div>
 
 <hr>
 
 <form class="form" id="add-amenity-form">
 	@csrf
-	<div class="form-group">
-		<div class="form-row">
-			<div class="col error-parent">
-				<label>Name</label>
-				<input type="text" name="name" class="form-control" placeholder="Amenity Name" value="{{$amenity['name'] ?? '' }}">
-				<div class="error-msg"></div>
-			</div>
-			
-		</div>
-	</div>
+	<input type="hidden" name="id" value="{{ $client->id }}">
+
 	<div class="form-group">
 		<div class="form-row">
 			<div class="col error-parent">
 				<label>Image</label>
 				<input type="file" name="image" id="fileInput" class="form-control"  accept="image/*">
-				<div id="preview"><img src="{{url('assets/images/amenity')}}/{{$amenity['image']}}" /></div>
+				<div id="preview"><img src="{{ asset('assets/images/client/'.$client->image) }}" alt="Current logo"></div>
+				<div class="error-msg"></div>
+			</div>
+			
+		</div>
+	</div>
+		<div class="form-group">
+		<div class="form-row">
+			<div class="col error-parent">
+				<label>Status</label>
+					<select name="status" id="status" class="form-control" required>
+						<option value="">Select Status</option>
+						<option value="1" @selected($client->status == 1)>Active</option>
+						<option value="0" @selected($client->status == 0)>In Active</option>
+					</select>
+			
 				<div class="error-msg"></div>
 			</div>
 			
@@ -65,7 +69,6 @@
 			</div>
 		</div>
 	</div>
-    <input type="hidden" name="id" value="{{$amenity['id']}}" />
 </form>
 @endSection();
 @push('custom-scripts')
@@ -79,7 +82,7 @@
 			let _this = $(this);
    			$.ajax({
    				type:'POST',
-   				url : "{{route('admin.amenity.update')}}",
+   				url : "{{route('admin.client.update')}}",
    				data: formData,
 				cache: false,
 				contentType: false,
@@ -97,7 +100,8 @@
 						  text: res.msg,
 						 // footer: '<a href="#">Why do I have this issue?</a>'
 						});
-   						
+   						setTimeout(function(){ location.reload(); }, 1500);
+						$('#preview').html('Image Preview')
    					}else{
    						Swal.fire({
 						  icon: "error",

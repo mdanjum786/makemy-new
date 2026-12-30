@@ -210,7 +210,7 @@
                   
                   $.ajax({
                       type: 'DELETE',
-                      url: "{{ route('admin.course.destroy', '') }}/" + id,
+                      url: "{{ url('admin/course') }}/" + id,
                       success: function(res) {
                           if (res.status) {
                               Swal.fire({

@@ -59,52 +59,41 @@ class ClientController extends Controller
         
     }
     public function edit(Request $request, $id){
-        $data['amenity'] = Amenity::find($id)->toArray();
-        return view('admin.amenity.edit', $data);
+        $client = Client::findOrFail($id);
+        return view('admin.client.edit', compact('client'));
     }
     public function update(Request $request){
-        try {
-            $validator = Validator::make($request->all(), [
-                'name' => 'required',
-            ]);
-        
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'errors' => $validator->messages()->get('*'),
-                    'msg' => '',
-                ]);
-            }
-    
-            $amenity = Amenity::find($request->id);
-            if($request->has('image')){
-                $existingImagePath = public_path('assets/images/amenity/' . $request->image2);
-                if (file_exists($existingImagePath)) {
-                    unlink($existingImagePath);
-                }
-                $image = 'amenity-' . time() . '.' . $request->image->extension();  
-                $request->image->move(public_path('assets/images/amenity'), $image);
-                $amenity->image = $image;
-            }
-
-            
-            $amenity->name = $request['name'];
-           
-           
-        
-            if ($amenity->save()) {
-                return response()->json([
-                    'status' => true,
-                    'errors' => [],
-                    'msg' => 'Amenity updated successfully',
-                ]);
-            }
-        } catch (\Exception $e) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'status' => 'required|in:0,1',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,svg',
+        ]);
+        if ($validator->fails()) {
             return response()->json([
                 'status' => false,
-                'errors' => [$e->getMessage()],
-                'msg' => 'An error occurred while adding the Amenity.',
+                'errors' => $validator->messages()->get('*'),
+                'msg' => 'Please check the form.',
             ]);
+        }
+        try {
+            $client = Client::findOrFail($request->id);
+            $oldImage = null;
+            if ($request->hasFile('image')) {
+                $image = 'client-' . time() . '.' . $request->image->extension();
+                $request->image->move(public_path('assets/images/client'), $image);
+                $oldImage = $client->image;
+                $client->image = $image;
+            }
+            $client->status = $request->status;
+            $client->save();
+
+            if ($oldImage && is_file(public_path('assets/images/client/' . basename($oldImage)))) {
+                unlink(public_path('assets/images/client/' . basename($oldImage)));
+            }
+            return response()->json(['status' => true, 'errors' => [], 'msg' => 'Client updated successfully']);
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['status' => false, 'errors' => [], 'msg' => 'An error occurred while updating the client.']);
         }
     }
 }
