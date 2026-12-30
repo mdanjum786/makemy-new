@@ -31,3 +31,12 @@ yarn-error.log
 # Backups
 *.bak
 *.zip
+
+# Laravel 12 defaults
+*.log
+.DS_Store
+Thumbs.db
+.phpactor.json
+/.nova
+/.zed
+/storage/pail
