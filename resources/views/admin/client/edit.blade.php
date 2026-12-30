@@ -31,7 +31,7 @@
 
 <hr>
 
-<form class="form" id="add-amenity-form">
+<form class="form" id="client-form">
 	@csrf
 	<input type="hidden" name="id" value="{{ $client->id }}">
 
@@ -76,7 +76,7 @@
    <script type="text/javascript">
    	$(function(){
    		
-   		$(document).on('submit', '#add-amenity-form', function(e){
+   		$(document).on('submit', '#client-form', function(e){
    			e.preventDefault();
    			var formData = new FormData(this);
 			let _this = $(this);

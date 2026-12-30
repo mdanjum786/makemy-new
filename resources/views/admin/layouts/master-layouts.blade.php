@@ -139,55 +139,7 @@
              
             </ul>
           </li>
-      <!--     <li class="nav-item">
-            <a href="#" class="nav-link">
-              <i class="nav-icon fas fa-tachometer-alt"></i>
-              <p>
-                Region
-                <i class="right fas fa-angle-left"></i>
-              </p>
-            </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="{{route('admin.region.list')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>Region List</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="{{route('admin.region.add')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>Add Region</p>
-                </a>
-              </li>
-             
-            </ul>
-          </li> -->
         
-         <!--  <li class="nav-item">
-            <a href="#" class="nav-link">
-            <i class="fa fa-building" aria-hidden="true"></i>
-              <p>
-                Developer
-                <i class="right fas fa-angle-left"></i>
-              </p>
-            </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="{{route('admin.developer.list')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>Developer List</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="{{route('admin.developer.add')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>Add Developer</p>
-                </a>
-              </li>
-             
-            </ul>
-          </li> -->
 
           <li class="nav-item {{ request()->routeIs('admin.client.*') ? 'menu-open' : '' }}">
             <a href="#" class="nav-link {{ request()->routeIs('admin.client.*') ? 'active' : '' }}">

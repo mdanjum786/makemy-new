@@ -14,11 +14,6 @@ class BlogController extends Controller
 {
        //
 
-    // $property = Property::find(1);
-    // $property->amenities()->attach($amenityId);
-    //
-     //
-     //
      public function index(){
         $data['list'] = Blog::orderBy('id', 'desc')->get()->toArray();
        // dd($data);
@@ -41,7 +36,6 @@ class BlogController extends Controller
                 'feature_image' => 'required|image|mimes:jpeg,png,jpg,svg',
                 'status' => 'required',
 
-                // 'amenites[]' => 'required'
             ]);
         
             if ($validator->fails()) {
@@ -167,22 +161,6 @@ class BlogController extends Controller
                   'msg' => 'An error occurred while adding the Blog.',
               ]);
           }
-    }
-    private function upload_gallery(Request $request, $property_id){
-      
-
-        // Handle the uploaded images
-        if ($request->hasfile('images')) {
-            foreach ($request->file('images') as $image) {
-
-                $image_name = 'properties-' . time() . '.' . $request->image->extension();  
-                $image->move(public_path('assets/images/property'), $image_name);
-                // Store each image in the 'images' directory
-                $path = $image->store('images', 'public');
-                // Optionally, you can save the path to the database
-            }
-        }
-
     }
     public function update_status(Request $request){
       $blog = Blog::find($request->id);

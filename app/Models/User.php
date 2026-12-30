@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use App\Models\Property;
 use App\Models\Course;
 
 class User extends Authenticatable
@@ -76,10 +75,6 @@ class User extends Authenticatable
 	public function hrDocuments()
 	{
 		return $this->hasMany(HrDocument::class);
-	}
-
-	public function wishlists() {
-		return $this->belongsToMany(Property::class, 'wishlists');
 	}
 
 	// Instructor helpers

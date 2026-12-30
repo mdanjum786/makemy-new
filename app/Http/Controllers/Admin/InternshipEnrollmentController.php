@@ -21,7 +21,7 @@ class InternshipEnrollmentController extends Controller
         $query = InternshipEnrollment::with(['user', 'program'])->latest();
 
         if ($request->filled('program_id')) {
-            $query->where('internship_program_id', $request->program_id);
+            $query->where('course_id', $request->program_id);
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -91,7 +91,7 @@ class InternshipEnrollmentController extends Controller
 
         $cert->enrollment_id          = $enrollment->id;
         $cert->user_id                = $enrollment->user_id;
-        $cert->internship_program_id  = $enrollment->internship_program_id;
+        $cert->course_id  = $enrollment->course_id;
         $cert->issued_by_company      = $company->name;
         $cert->issued_by_name         = $company->signatory_name;
         $cert->issued_by_designation  = $company->signatory_designation;

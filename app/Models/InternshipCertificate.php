@@ -14,7 +14,7 @@ class InternshipCertificate extends Model
     protected $fillable = [
         'enrollment_id',
         'user_id',
-        'internship_program_id',
+        'course_id',
         'certificate_number',
         'issued_by_company',
         'issued_by_name',
@@ -43,7 +43,7 @@ class InternshipCertificate extends Model
 
     public function program()
     {
-        return $this->belongsTo(InternshipProgram::class, 'internship_program_id');
+        return $this->belongsTo(InternshipProgram::class, 'course_id');
     }
 
     // Generate a unique certificate number

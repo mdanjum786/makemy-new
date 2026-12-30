@@ -10,10 +10,22 @@
 	}
 </style>
 
-	<div style="display:flex;justify-content: space-between;">
-	<h5>Course List</h5>
-	<a href="{{route('admin.course.add')}}" class="btn btn-primary">Add Course</a>
+	<div class="d-flex flex-wrap justify-content-between align-items-center" style="gap:.5rem">
+	<h5 class="mb-0">Course List</h5>
+	<div class="dropdown">
+		<button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Add Course</button>
+		<div class="dropdown-menu dropdown-menu-right">
+			@foreach(\App\Models\Course::TYPES as $info)<a class="dropdown-item" href="{{ route($info['add']) }}">{{ $info['label'] }}</a>@endforeach
+		</div>
 	</div>
+	</div>
+
+	<ul class="nav nav-pills mt-3">
+		<li class="nav-item"><a class="nav-link {{ $type ? '' : 'active' }}" href="{{ route('admin.course.list') }}">All ({{ $counts->sum() }})</a></li>
+		@foreach(\App\Models\Course::TYPES as $key => $info)
+		<li class="nav-item"><a class="nav-link {{ $type === $key ? 'active' : '' }}" href="{{ route('admin.course.list', ['type' => $key]) }}">{{ $info['label'] }} ({{ $counts[$key] ?? 0 }})</a></li>
+		@endforeach
+	</ul>
 
 <hr>
 
@@ -40,6 +52,7 @@
             <th><input type="checkbox" id="select-all"></th>
             <th>No</th>
             <th>Name</th>
+            <th>Type</th>
             <th>Category</th>
             <th>Slug</th>
             <th>Feature</th>
@@ -59,14 +72,15 @@
                 <td><input type="checkbox" class="course-checkbox" value="{{$row['id']}}"></td>
                 <td>{{$i++}}</td>
                 <td>{{$row['name'] ?? '' }}</td>
+                <td>{{$row->type_label}}</td>
                 <td>{{$row['category']['name'] ?? '' }}</td>
                 <td>{{$row['slug'] ?? '' }}</td>
                 <td>{{$row['feature'] == 1 ? 'Feature'  : ''}}</td>
                 <td>{{$row['trending'] == 1 ? 'Trending' : '' }}</td>
-                <td><img src="{{url('assets/images/course')}}/{{$row['feature_image']}}" alt="" width="50"></td>
+                <td>@if($row->image_url)<img src="{{$row->image_url}}" alt="" width="50">@endif</td>
                 <td class="status-text">{{($row['status'] == 1) ? 'Active'  : 'Inactive' }}</td>
                 <td>
-					<a href="{{url('admin/course/edit')}}/{{$row['id']}}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+					<a href="{{$row->edit_url}}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
 					<a href="javascript:void(0);" class="btn btn-sm btn-danger delete-course" data-id="{{$row['id']}}"><i class="fas fa-trash"></i></a>
 					<a href="javascript:void(0);" class="btn btn-sm btn-info change-status" data-id="{{$row['id']}}"><i class="fas fa-solid {{$row['status'] == 1 ? 'fa-toggle-on' : 'fa-toggle-off'}}"></i></a>
 				</td>

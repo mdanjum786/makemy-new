@@ -37,8 +37,8 @@ class JobGuaranteeCourseController extends Controller
 		]);
 
 		$validated = $request->validate([
-			'name' => 'required|string|max:255|unique:job_guarantee_courses,name',
-			'slug' => 'nullable|string|max:255|unique:job_guarantee_courses,slug',
+			'name' => ['required', 'string', 'max:255', $this->uniqueInType('name')],
+			'slug' => ['nullable', 'string', 'max:255', $this->uniqueInType('slug')],
 			'description' => 'nullable|string',
 			'features' => 'nullable|string',
 			'duration_days' => 'nullable|string',
@@ -131,7 +131,7 @@ class JobGuaranteeCourseController extends Controller
 				'nullable',
 				'string',
 				'max:255',
-				Rule::unique('job_guarantee_courses', 'slug')->ignore($jobGuaranteeCourse->id),
+				$this->uniqueInType('slug')->ignore($jobGuaranteeCourse->id),
 			],
 			'description' => 'nullable|string',
 			'features' => 'nullable|string',
@@ -231,6 +231,11 @@ class JobGuaranteeCourseController extends Controller
 	public function getActiveCourses()
 	{
 		return JobGuaranteeCourse::active()->ordered()->get();
+	}
+
+	private function uniqueInType(string $column)
+	{
+		return Rule::unique('courses', $column)->where('type', JobGuaranteeCourse::TYPE);
 	}
 
 	private function generateUniqueSlug(string $name, ?int $ignoreId = null): string

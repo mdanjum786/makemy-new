@@ -33,7 +33,7 @@
 
 
 
-<form class="form" id="add-amenity-form">
+<form class="form" id="config-form">
 	@csrf
 	<div class="form-group">
 		<div class="form-row">
@@ -224,7 +224,7 @@
         height:300
       });
    		
-   		$(document).on('submit', '#add-amenity-form', function(e){
+   		$(document).on('submit', '#config-form', function(e){
    			e.preventDefault();
    			var formData = new FormData(this);
 			let _this = $(this);
@@ -248,7 +248,7 @@
 						  text: res.msg,
 						 // footer: '<a href="#">Why do I have this issue?</a>'
 						});
-   						//$('#add-amenity-form')[0].reset();
+   						//$('#config-form')[0].reset();
 						//$('#preview').html('Image Preview')
    					}else{
    						Swal.fire({

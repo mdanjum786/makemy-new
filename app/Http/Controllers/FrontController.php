@@ -8,7 +8,6 @@ use Illuminate\Support\Str;
 
 use App\Models\Course;
 use App\Models\Category;
-use App\Models\Gallery;
 use App\Models\User;
 use App\Models\Enquiry;
 use App\Models\Privacy;
@@ -53,7 +52,7 @@ class FrontController extends Controller
         $sliders = Slider::where('status', 1)->orderBy('id', 'desc')->get();
         
         // Get featured courses
-        $featuredCourses = Course::with(['category', 'instructor'])
+        $featuredCourses = Course::ofType(Course::COURSE)->with(['category', 'instructor'])
             ->where('status', 1)
             ->where('feature', 1)
             ->orderBy('id', 'desc')
@@ -61,7 +60,7 @@ class FrontController extends Controller
             ->get();
             
         // Get recent courses
-        $recentCourses = Course::with(['category', 'instructor'])
+        $recentCourses = Course::ofType(Course::COURSE)->with(['category', 'instructor'])
             ->where('status', 1)
             ->orderBy('id', 'desc')
             ->limit(8)
@@ -83,7 +82,7 @@ class FrontController extends Controller
         $studentCount = User::where('role_id', 2)->where('status', 1)->count();
         
         // Get total courses count
-        $totalCourses = Course::where('status', 1)->count();
+        $totalCourses = Course::ofType(Course::COURSE)->where('status', 1)->count();
         
         // Get featured instructors
         $featuredInstructors = User::where('role_id', 3)
@@ -104,7 +103,7 @@ class FrontController extends Controller
         $testimonials = Testimonial::active()->ordered()->get();
         
         // Get all active courses for dropdown
-        $allCourses = Course::where('status', 1)->orderBy('name', 'asc')->get();
+        $allCourses = Course::ofType(Course::COURSE)->where('status', 1)->orderBy('name', 'asc')->get();
 
         // Get job guarantee courses
         $jobGuaranteeCourses = JobGuaranteeCourse::active()->ordered()->get();
@@ -129,102 +128,6 @@ class FrontController extends Controller
             'jobGuaranteeCourses',
             'internships'
         ));
-    }
-    public function detail(Request $request, $slug){
-        $detail = Property::with(['amenities','category', 'location', 'region', 'developer', 'galleries' , 'user'])
-        ->where('status', 1)
-        ->where('slug', $slug)
-        ->first();
-        if (!$detail) {
-            abort(404); // This will trigger a 404 error response
-        }
-        $detail = $detail->toArray();
-        $similer_props = Property::with(['amenities','category', 'location', 'region', 'developer', 'galleries','user'])
-        ->where('status', 1)
-        ->where('location_id', $detail['location_id'])
-        ->orderBy('id', 'desc')
-        ->limit(6)
-        ->get()->toArray();
-        $faeture_props = Property::with(['amenities','category', 'location', 'region', 'developer', 'galleries'])
-        ->where('status', 1)
-        ->where('feature', 1)
-        ->orderBy('id', 'desc')
-        ->limit(4)
-        ->get()->toArray();
-        $recent_props = Property::with(['amenities','category', 'location', 'region', 'developer', 'galleries'])
-        ->where('status', 1)
-        ->orderBy('id', 'desc')
-        ->limit(4)
-        ->get()->toArray();
-
-        return view('front.detail', compact('detail', 'faeture_props', 'similer_props', 'recent_props'));
-    }
-    public function propertyList(Request $request){
-      
-       $ptype = '';
-       $location_slug = '';
-       $type = '';
-       $keysearch = '';
-        $query = Property::with(['amenities','category', 'location', 'region', 'developer', 'galleries', 'user']);
-        $query->where('status', 1);
-        if ($request->filled('location')) {
-            
-            $location_slug = $request['location'];
-            $location = Location::where('slug', $request['location'])->first();
-            // dd($location);
-            if($location){
-                $query->where('location_id', $location->id);
-            }
-           
-        }
-        if ($request->filled('p-type')) {
-            $ptype = $request['p-type'];
-            $category = Category::where('slug', $request['p-type'])->first();
-           // dd($category);
-            if($category){
-                $query->where('category_id', $category->id);
-            }
-           
-        }
-        if ($request->filled('type')) {
-            $type = $request['type'];
-            $query->where('type', $request['type']);
-        
-        }
-        if ($request->filled('sort')) {
-            $sort = $request['sort'];
-        
-        }else{
-            $query->orderBy('id', 'desc');
-        }
-
-        if ($request->filled('q')) {
-            $keysearch = $request['q'];
-            $query->where('name', 'like', '%' . $request['q'] . '%');
-        }
-
-        $properties = $query->paginate(12);
-        // if($locations){
-        //     $posts->appends(['location' => $request->location]);	
-        // }
-        if($request->has('location')){
-            $properties->appends(['location' => $request['location']]);
-        }
-         if($request->has('q')){
-         $properties->appends(['q' => $request['q']]);
-        }
-         if($request->has('p-type')){
-         $properties->appends(['p-type' => $request['p-type']]);
-        }
-        if($request->has('type')){
-         $properties->appends(['type' => $request['type']]);
-        }
-      //dd($properties);
-       // dd($properties);//{{ $properties->links('vendor.pagination.bootstrap-4') }}
-       $locations = Location::where('status', 1)->get()->toArray();
-       //$locations = Region::with('location')->where('status', 1)->get()->toArray();
-       $propety_types = Category::where('status', 1)->get()->toArray();
-    	return view('front.list', compact('properties', 'locations', 'propety_types', 'ptype', 'location_slug', 'type','keysearch'));
     }
      public function login(){
     	return view('front.login');
@@ -335,6 +238,27 @@ class FrontController extends Controller
     private function accountTokenKey(): string
     {
         return hash_hmac('sha256', 'account-link', (string) config('app.key'));
+    }
+
+    private function paymentTokenKey(): string
+    {
+        return hash_hmac('sha256', 'internship-payment', (string) config('app.key'));
+    }
+
+    /** Signed, so the student, internship and amount in a payment link cannot be changed. */
+    private function makePaymentToken(array $data, $expiresAt): string
+    {
+        return JWT::encode($data + ['exp' => $expiresAt->getTimestamp()], $this->paymentTokenKey(), 'HS256');
+    }
+
+    /** Returns what is in the payment link, or null if it was changed or has expired. */
+    private function readPaymentToken(?string $token): ?array
+    {
+        try {
+            return (array) JWT::decode((string) $token, new Key($this->paymentTokenKey(), 'HS256'));
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     private function passwordFingerprint(User $user): string
@@ -550,360 +474,6 @@ class FrontController extends Controller
         }
     }
 
-    public function my_properties(Request $request){
-        $properties = Property::with(['amenities','category', 'location', 'region', 'developer', 'galleries'])
-        ->where('user_id', Auth::user()->id)->get()->toArray();
-        return view('front.user.my-properties', compact('properties'));
-    }
-    public function add_property(){
-        $regions = Region::with('location')->orderBy('id', 'desc')->get()->toArray();
-        $developers = Developer::orderBy('id', 'desc')->get()->toArray();
-        $categories = Category::orderBy('id', 'desc')->get()->toArray();
-        $amenities =  Amenity::orderBy('id', 'desc')->get()->toArray();
-        // dd($regions);
-        
-        return view('front.user.add-property', compact('regions', 'developers', 'categories', 'amenities'));
-    }
-    public function store_property(Request $request){
-         try {
-          //  dd($request->all());
-            $validator = Validator::make($request->all(), [
-                'name' => 'required',
-                'slug' => 'required',
-                'price' => 'required',
-                'type' => 'required',
-                'category_id' => 'required',
-                'developer_id' => 'required',
-                'region_id' => 'required',
-                'description' => 'required',
-                'feature_image' => 'required|image|mimes:jpeg,png,jpg,svg',
-                'bed' => 'required',
-                'bath' => 'required',
-                'garage' => 'required',
-                'status' => 'required',
-                'size' => 'required',
-                // 'amenites[]' => 'required'
-            ],[
-                'region_id.required' => 'The location field is required.',
-                // 'amenites[].required' => 'Please select amenities'
-            ]);
-        
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'errors' => $validator->messages()->get('*'),
-                    'msg' => '',
-                ]);
-            }
-
-            if($request->hasfile('floor_plan')){
-                $image = 'properties-floor_plan' . time() . '.' . $request->floor_plan->extension();  
-            }
-        
-            $image = 'properties-feature_image' . time() . '.' . $request->feature_image->extension();  
-            $request->feature_image->move(public_path('assets/images/property'), $image);
-            $property = new Property();
-            $property->name = $request['name'];
-            $property->feature_image = $image;
-            $property->type = $request['type'];
-            $property->description = $request['description'];
-            $property->location_id = $request['location_id'];
-            $property->region_id = $request['region_id'];
-            $property->developer_id = $request['developer_id'];
-            $property->category_id = $request['category_id'];
-            $property->user_id = Auth::user()->id;
-            $property->price = $request['price'];
-            $property->bath = $request['bath'];
-            $property->bed = $request['bed'];
-            $property->garage = $request['garage'];
-            $property->size = $request['size'] ;
-            $property->status = $request['status'] ?? 0;
-            $property->meta_title = $request['meta_title'];
-            $property->meta_keywords = $request['meta_keywords'];
-            $property->meta_description = $request['meta_description'];
-            
-            $slug = SlugService::createSlug(Property::class, 'slug', $request['slug']);
-            $property->slug = $slug;
-              // Loop through the questions and answers
-              $faq = [];
-
-              if(isset($request['faq']['question'])){
-                //echo 'ddkkkkkkk';
-        foreach($request['faq']['question'] as $index => $question) {
-            if (isset($request['faq']['answer'][$index])) {
-                $answer = $request['faq']['answer'][$index];
-
-                // Check if both question and answer are not empty
-                if (!empty($question) && !empty($answer)) {
-                    // Create a new FAQ entry
-                   // echo 'testtt';
-                    $faq[] = [
-                        'question' => $question,
-                        'answer' => $answer,
-                    ];
-                }
-            }
-        }
-    }
-    //dd($request['faq']);
-        $property->faq = '';
-        if(count($faq)){
-            $property->faq = json_encode($faq);
-        }
-            
-            if ($property->save()) {
-                $i= 1;
-                $gal_data =[];
-                if ($request->hasfile('image_gal')) {
-                    foreach ($request->file('image_gal') as $gal_image) {
-                        $image_name = 'properties-' .$i++ . $property->id . Auth::user()->id . '.' . time() . '.' . $gal_image->extension();  
-                        $gal_image->move(public_path('assets/images/property'), $image_name);
-                        $gal_data[]=[
-                            'image' => $image_name,
-                            'property_id' =>$property->id,
-                            'created_at' => Carbon::now(),
-                            'updated_at' => Carbon::now()
-                        ];
-                    }
-                }
-                if(count($gal_data)){
-                    Gallery::insert($gal_data);
-                }
-                $amenities = explode(',', $request->amenity);
-               // dd($amenities);
-                $property->amenities()->attach($amenities);
-                return response()->json([
-                    'status' => true,
-                    'errors' => [],
-                    'msg' => 'Property Added successfully',
-                ]);
-            }
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'errors' => [$e->getMessage()],
-                'msg' => 'An error occurred while adding the Property.',
-            ]);
-        }
-        
-    }
-    public function edit_properties(Request $request, $id){
-        $data['regions'] = Region::with('location')->orderBy('id', 'desc')->get()->toArray();
-        $data['developers'] = Developer::orderBy('id', 'desc')->get()->toArray();
-        $data['categories'] = Category::orderBy('id', 'desc')->get()->toArray();
-        $data['amenities'] =  Amenity::orderBy('id', 'desc')->get()->toArray();
-        $data['property'] =Property::whereRaw('MD5(id) = ?', [$id])
-                    ->with(['galleries', 'amenities'])
-                    ->first();
-                    if(!$data['property']){
-                        abort(404); 
-                    }
-                 $data['property'] =  $data['property']->toArray();
-                   // dd($data);
-
-            
-        return view('front.user.edit-property', $data);
-    }
-
-    public function update_property(Request $request){
-
-        try {
-            //  dd($request->all());
-              $validator = Validator::make($request->all(), [
-                  'name' => 'required',
-                  'slug' => 'required',
-                  'price' => 'required',
-                  'type' => 'required',
-                  'category_id' => 'required',
-                  'developer_id' => 'required',
-                  'region_id' => 'required',
-                  'description' => 'required',
-                  'feature_image' => 'image|mimes:jpeg,png,jpg,svg',
-                  'bed' => 'required',
-                  'bath' => 'required',
-                  'garage' => 'required',
-                  'status' => 'required',
-                  'size' => 'required',
-                  // 'amenites[]' => 'required'
-              ],[
-                  'region_id.required' => 'The location field is required.',
-                  // 'amenites[].required' => 'Please select amenities'
-              ]);
-          
-              if ($validator->fails()) {
-                  return response()->json([
-                      'status' => false,
-                      'errors' => $validator->messages()->get('*'),
-                      'msg' => '',
-                  ]);
-              }
-  
-             
-          
-            
-                
-              
-              $property = Property::find($request['id']);
-              if($request->hasfile('floor_plan')){
-                if(isset($property->floor_plan) && !empty($property->floor_plan)){
-
-                $existingImagePath = public_path('assets/images/property' . $property->floor_plan);
-                if (file_exists($existingImagePath)) {
-                    unlink($existingImagePath);
-                }
-            }
-                $floor_plan = 'properties-floor_plan' . time() . '.' . $request->floor_plan->extension(); 
-                $request->floor_plan->move(public_path('assets/images/property'), $floor_plan);
-                $property->floor_plan =  $floor_plan;
-            }
-              if($request->hasfile('feature_image')){
-                if(!empty($property->feature_image)){
-
-                
-                $existingImagePath = public_path('assets/images/property' . $property->feature_image);
-                if (file_exists($existingImagePath)) {
-                    unlink($existingImagePath);
-                }
-            }
-                 $image = 'properties-feature_image' . time() . '.' . $request->feature_image->extension();
-                $request->feature_image->move(public_path('assets/images/property'), $image);
-                $property->feature_image = $image;
-              }
-              $property->name = $request['name'];
-             
-              $property->type = $request['type'];
-              $property->description = $request['description'];
-              $property->location_id = $request['location_id'];
-              $property->region_id = $request['region_id'];
-              $property->developer_id = $request['developer_id'];
-              $property->category_id = $request['category_id'];
-              $property->price = $request['price'];
-              $property->bath = $request['bath'];
-              $property->bed = $request['bed'];
-              $property->garage = $request['garage'];
-              $property->size = $request['size'] ;
-              $property->status = $request['status'] ?? 0;
-              $property->meta_title = $request['meta_title'];
-              $property->meta_keywords = $request['meta_keywords'];
-              $property->meta_description = $request['meta_description'];
-
-              if($request['slug'] != $property->slug){
-                $slug = SlugService::createSlug(Property::class, 'slug', $request['slug']);
-                $property->slug = $slug;
-              }
-              
-           
-                // Loop through the questions and answers
-                $faq = [];
-  
-                if(isset($request['faq']['question'])){
-                  //echo 'ddkkkkkkk';
-          foreach($request['faq']['question'] as $index => $question) {
-              if (isset($request['faq']['answer'][$index])) {
-                  $answer = $request['faq']['answer'][$index];
-  
-                  // Check if both question and answer are not empty
-                  if (!empty($question) && !empty($answer)) {
-                      // Create a new FAQ entry
-                     // echo 'testtt';
-                      $faq[] = [
-                          'question' => $question,
-                          'answer' => $answer,
-                      ];
-                  }
-              }
-          }
-      }
-      //dd($request['faq']);
-          $property->faq = '';
-          if(count($faq)){
-              $property->faq = json_encode($faq);
-          }
-              
-              if ($property->save()) {
-                  $i= 1;
-                  $gal_data =[];
-                  if ($request->hasfile('image_gal')) {
-                      foreach ($request->file('image_gal') as $gal_image) {
-                          $image_name = 'properties-' .$i++ . $property->id . Auth::user()->id . '.' . time() . '.' . $gal_image->extension();  
-                          $gal_image->move(public_path('assets/images/property'), $image_name);
-                          $gal_data[]=[
-                              'image' => $image_name,
-                              'property_id' =>$property->id,
-                              'created_at' => Carbon::now(),
-                              'updated_at' => Carbon::now()
-                          ];
-                      }
-                  }
-                  if(count($gal_data)){
-                      Gallery::insert($gal_data);
-                  }
-                 
-                  if($request->filled('amenity')){
-                    $amenities = explode(',', $request->amenity);
-                    // dd($amenities);
-                     $property->amenities()->sync($amenities);
-                  }
-                 
-                  return response()->json([
-                      'status' => true,
-                      'errors' => [],
-                      'msg' => 'Property updated successfully',
-                  ]);
-              }
-          } catch (\Exception $e) {
-              return response()->json([
-                  'status' => false,
-                  'errors' => [$e->getMessage()],
-                  'msg' => 'An error occurred while adding the Property.',
-              ]);
-          }
-    }
-
-    public function toggleWishlist(Request $request) {
-        $user = auth()->user();
-        if (!$user) {
-            return response()->json(['message' => 'Your are not logged in' ,'status' =>false]);
-        }
-        $wishlistExists = $user->wishlists()->where('property_id', $request->id)->exists();
-
-        if ($wishlistExists) {
-            return response()->json(['message' => 'This property is already in your wishlist.', 'status' =>false]);
-        } else {
-            $user->wishlists()->toggle($request->id);
-            return response()->json(['message' => 'Wishlist added successfully.', 'status' =>true]);
-        }
-    }
-    public function property_enquiry(Request $request){
-        try{
-            $enquiry = new Enquiry();
-
-            $enquiry->name = $request->name;
-            $enquiry->contact_no = $request->contact_no;
-            $enquiry->email = $request->email;
-            $enquiry->msg = $request->msg;
-            $enquiry->user_id = $request->user_id;
-            if($enquiry->save()){
-                return response()->json([
-                  'status' => true,
-                 
-                  'msg' => 'Propery Enquiry submitted successfully',
-              ]);
-            }
-             return response()->json([
-                  'status' => false,
-                 
-                  'msg' => 'Something wrong, please try again!',
-              ]);
-
-        }catch(\Exception $e){
-             return response()->json([
-                  'status' => false,
-                 
-                  'msg' => 'Something wrong, please try again!',
-              ]);
-        }
-    }
     public function my_enquiry(Request $request){
         $query = Enquiry::query();
         if(Auth::user()->role_id == 2){
@@ -912,12 +482,6 @@ class FrontController extends Controller
         $query->orderBy('id', 'desc');
         $enquiry_list =$query->get()->toArray();
         return view('front.user.my_enquiry', compact('enquiry_list'));
-    }
-    public function fav_list(Request $request){
-        $wishlists = Auth::user()->wishlists->toArray();
-        
-       // dd($wishlists);
-         return view('front.user.fav-list', compact('wishlists'));
     }
     public function privacy_policy(){
         $privacy = Privacy::first();
@@ -930,7 +494,7 @@ class FrontController extends Controller
     }
     public function course_list(Request $request){
         // Build query for courses
-        $query = Course::with(['category', 'instructor'])
+        $query = Course::ofType(Course::COURSE)->with(['category', 'instructor'])
             ->where('status', 1)
             ->orderBy('id', 'desc');
 
@@ -945,14 +509,18 @@ class FrontController extends Controller
         $course = Course::with(['category', 'galleries', 'activeCurriculums','instructor'])
             ->where('slug', $slug)
             ->where('status', 1)
+            ->orderByRaw("type = 'course' desc")
             ->first();
             
         if (!$course) {
             abort(404);
         }
+        if ($course->type !== Course::COURSE) {
+            return redirect($course->url);
+        }
         
         // Get related courses from the same category
-        $relatedCourses = Course::with('category')
+        $relatedCourses = Course::ofType(Course::COURSE)->with('category')
             ->where('category_id', $course->category_id)
             ->where('id', '!=', $course->id)
             ->where('status', 1)
@@ -1157,8 +725,8 @@ class FrontController extends Controller
     // Enquiry Form Methods
     public function enquiry_form()
     {
-        $courseNames = JobGuaranteeCourse::where('status', 1)->pluck('name')
-            ->merge(Course::where('status', 1)->pluck('name'))->unique()->sort()->values();
+        $courseNames = Course::whereIn('type', [Course::COURSE, Course::JOB_GUARANTEE])
+            ->active()->pluck('name')->unique()->sort()->values();
         return view('front.user.enquiry-form', compact('courseNames'));
     }
 
@@ -1497,7 +1065,7 @@ class FrontController extends Controller
                 'email'            => 'required|email|max:255',
                 'phone'            => 'required|string|digits:10|regex:/^[6-9]\d{9}$/',
                 'internship_type'  => 'required|string|max:255',
-                'internship_id'    => 'nullable|integer|exists:internship_programs,id',
+                'internship_id'    => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('courses', 'id')->where('type', Course::INTERNSHIP)],
                 'message'          => 'nullable|string',
             ]);
 
@@ -1548,12 +1116,16 @@ class FrontController extends Controller
                 ? InternshipProgram::find($request->internship_id)
                 : null;
 
-            $paymentToken = base64_encode(json_encode([
+            $paymentToken = $this->makePaymentToken([
                 'user_id'    => $user->id,
                 'enquiry_id' => $enquiry->id,
                 'program_id' => $program?->id,
-                'exp'        => now()->addHours(48)->timestamp,
-            ]));
+            ], now()->addHours(48));
+
+            // Only the browser that created the account may be logged in to it after paying
+            if ($isNewUser) {
+                $request->session()->put('new_account', $user->id);
+            }
 
             $paymentUrl = route('front.internship.payment', ['token' => $paymentToken]);
 
@@ -1589,19 +1161,19 @@ class FrontController extends Controller
      */
     public function internship_payment(Request $request, $token)
     {
-        try {
-            $data = json_decode(base64_decode($token), true);
-            if (!$data || now()->timestamp > $data['exp']) {
-                abort(403, 'This payment link has expired.');
-            }
+        $data = $this->readPaymentToken($token);
+        if (!$data) {
+            return response()->view('front.internship-link-expired', [], 403);
+        }
 
+        try {
             $user    = User::findOrFail($data['user_id']);
             $program = $data['program_id'] ? InternshipProgram::findOrFail($data['program_id']) : InternshipProgram::active()->ordered()->firstOrFail();
             $enquiry = isset($data['enquiry_id']) ? \App\Models\Enquiry::find($data['enquiry_id']) : null;
 
             // Check if already enrolled
             $enrolled = InternshipEnrollment::where('user_id', $user->id)
-                ->where('internship_program_id', $program->id)
+                ->where('course_id', $program->id)
                 ->where('payment_status', 'paid')
                 ->first();
 
@@ -1624,9 +1196,9 @@ class FrontController extends Controller
     public function internship_create_order(Request $request)
     {
         try {
-            $data = json_decode(base64_decode($request->token), true);
-            if (!$data || now()->timestamp > $data['exp']) {
-                return response()->json(['status' => false, 'msg' => 'Payment link expired.']);
+            $data = $this->readPaymentToken($request->token);
+            if (!$data) {
+                return response()->json(['status' => false, 'msg' => 'This payment link has expired. Please send your enquiry again.']);
             }
 
             $program     = InternshipProgram::findOrFail($data['program_id']);
@@ -1664,7 +1236,6 @@ class FrontController extends Controller
                         'user_id'  => $data['user_id'],
                     ],
                 ],
-                'verify' => false,
             ]);
 
             $order = json_decode($response->getBody(), true);
@@ -1672,6 +1243,13 @@ class FrontController extends Controller
             return response()->json([
                 'status'   => true,
                 'order_id' => $order['id'],
+                'token'    => $this->makePaymentToken([
+                    'user_id'    => $data['user_id'],
+                    'enquiry_id' => $data['enquiry_id'] ?? null,
+                    'program_id' => $program->id,
+                    'order_id'   => $order['id'],
+                    'amount'     => $amountPaise,
+                ], now()->addDay()),
                 'amount'   => $amountPaise,
                 'key_id'   => $keyId,
                 'name'     => $config->site_name ?? 'MakeMyCareers',
@@ -1699,13 +1277,19 @@ class FrontController extends Controller
     public function internship_verify_payment(Request $request)
     {
         try {
-            $data = json_decode(base64_decode($request->token), true);
-            if (!$data || now()->timestamp > $data['exp']) {
-                return response()->json(['status' => false, 'msg' => 'Payment token expired.']);
+            // This token comes from internship_create_order and names the exact order it is for
+            $data = $this->readPaymentToken($request->token);
+            if (!$data || empty($data['order_id']) || $data['order_id'] !== $request->razorpay_order_id) {
+                return response()->json(['status' => false, 'msg' => 'Payment verification failed. Please contact support.']);
             }
 
             $config    = Config::first();
             $keySecret = $config?->getRazorpayKeySecret();
+
+            if (empty($keySecret)) {
+                \Log::error('Razorpay secret is not configured');
+                return response()->json(['status' => false, 'msg' => 'Payment verification failed. Please contact support.']);
+            }
 
             // Verify signature
             $expectedSig = hash_hmac('sha256',
@@ -1713,35 +1297,39 @@ class FrontController extends Controller
                 $keySecret
             );
 
-            if ($expectedSig !== $request->razorpay_signature) {
+            if (!hash_equals($expectedSig, (string) $request->razorpay_signature)) {
                 return response()->json(['status' => false, 'msg' => 'Payment verification failed. Please contact support.']);
             }
 
-            $program = InternshipProgram::findOrFail($data['program_id']);
+            // Also when the internship was removed after the student paid
+            $program = InternshipProgram::withTrashed()->findOrFail($data['program_id']);
 
             // Create or update enrollment
             $enrollment = InternshipEnrollment::firstOrNew([
                 'user_id'                => $data['user_id'],
-                'internship_program_id'  => $program->id,
+                'course_id' => $program->id,
             ]);
 
-            $enrollment->enquiry_id          = $data['enquiry_id'] ?? null;
-            $enrollment->fee_paid            = $program->fee;
-            $enrollment->razorpay_order_id   = $request->razorpay_order_id;
-            $enrollment->razorpay_payment_id = $request->razorpay_payment_id;
-            $enrollment->razorpay_signature  = $request->razorpay_signature;
-            $enrollment->payment_status      = 'paid';
-            $enrollment->payment_at          = now();
-            $enrollment->status              = 'enrolled';
-            $enrollment->save();
+            // The same payment sent twice must not reset a course already in progress
+            if ($enrollment->razorpay_payment_id !== $request->razorpay_payment_id || !$enrollment->isPaid()) {
+                $enrollment->enquiry_id          = $data['enquiry_id'] ?? null;
+                $enrollment->fee_paid            = $data['amount'] / 100;
+                $enrollment->razorpay_order_id   = $request->razorpay_order_id;
+                $enrollment->razorpay_payment_id = $request->razorpay_payment_id;
+                $enrollment->razorpay_signature  = $request->razorpay_signature;
+                $enrollment->payment_status      = 'paid';
+                $enrollment->payment_at          = now();
+                $enrollment->status              = 'enrolled';
+                $enrollment->save();
+            }
 
             // Mark enquiry as contacted
             if ($enrollment->enquiry_id) {
                 \App\Models\Enquiry::where('id', $enrollment->enquiry_id)->update(['status' => 'contacted']);
             }
 
-            // Auto-login the user if not logged in
-            if (!auth()->check()) {
+            // Paying does not prove who owns an account. Log in only the browser that has just created it.
+            if (!auth()->check() && (int) $request->session()->pull('new_account') === (int) $data['user_id']) {
                 auth()->loginUsingId($data['user_id']);
             }
 

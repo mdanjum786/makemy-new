@@ -41,7 +41,7 @@
 
 <hr>
 
-<form class="form" id="add-property-form">
+<form class="form" id="course-form">
 	@csrf
 	<div class="form-group">
 		<div class="form-row">
@@ -116,18 +116,9 @@
     </div>
     <div class="form-group">
 		<div class="form-row">
-			<!-- <div class="col error-parent">
-				<label>Type</label>
-				<select name="type" id="property-type" class="form-control">
-                    <option value="">Select Type</option>
-                    <option value="rent">Rent</option>
-                    <option value="sale">Sale</option>
-                </select>
-				<div class="error-msg"></div>
-			</div> -->
             <div class="col error-parent">
 				<label>Category</label>
-				<select name="category_id" id="property-category" class="form-control">
+				<select name="category_id" id="course-category" class="form-control">
                     <option value="">Select Category</option>
                     @if(count($categories))
                     @foreach($categories as $category)
@@ -256,7 +247,6 @@
 			</div>
 		</div>
 	</div>
-    <input type="hidden" name="location_id"  id="id-location" value="" />
 </form>
 @endSection();
 @push('custom-scripts')
@@ -281,10 +271,9 @@ $(document).ready(function() {
             
         })
       
-   		$(document).on('submit', '#add-property-form', function(e){
+   		$(document).on('submit', '#course-form', function(e){
    			e.preventDefault();
    			var formData = new FormData(this);
-            formData.append('amenity', $('#amenities').val())
 			let _this = $(this);
    			$.ajax({
    				type:'POST',
@@ -306,7 +295,7 @@ $(document).ready(function() {
 						  text: res.msg,
 						 // footer: '<a href="#">Why do I have this issue?</a>'
 						});
-   						$('#add-property-form')[0].reset();
+   						$('#course-form')[0].reset();
 						$('#preview').html('Image Preview')
    					}else{
    						Swal.fire({
@@ -449,7 +438,7 @@ $(document).ready(function() {
         }
         
         // Handle curriculum data before form submission
-        $('#add-property-form').on('submit', function() {
+        $('#course-form').on('submit', function() {
             // Process curriculum data
             const curriculumData = [];
             $('.curriculum-item').each(function() {

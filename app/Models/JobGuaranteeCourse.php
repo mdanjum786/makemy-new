@@ -2,64 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Cviebrock\EloquentSluggable\Sluggable;
+use App\Models\Concerns\HasCourseType;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
-class JobGuaranteeCourse extends Model
+/** Rows of the courses table with type "job_guarantee". */
+class JobGuaranteeCourse extends Course
 {
-	use HasFactory;
-	use SoftDeletes;
-	use Sluggable;
-	
-	protected $table = 'job_guarantee_courses';
-	protected $dates = ['deleted_at'];
-	
-	protected $fillable = [
-		'name',
-		'slug',
-		'description',
-		'features',
-		'duration_days',
-		'salary_range_min',
-		'salary_range_max',
-		'fees',
-		'online_fees',
-		'offline_fees',
-		'is_refundable',
-		'refund_condition',
-		'target_audience',
-		'placement_guarantee',
-		'feature_image',
-		'status',
-		'sort_order',
-		'meta_title',
-		'meta_keywords',
-		'meta_description',
-		'student_placements',
-		'company_logos',
-		'placement_highlights'
-	];
+	use HasCourseType;
 
-	protected $casts = [
-		'features' => 'array',
-		'is_refundable' => 'boolean',
-		'placement_guarantee' => 'boolean',
-		'status' => 'boolean',
-		'student_placements' => 'array',
-		'company_logos' => 'array',
-		'placement_highlights' => 'array',
-		'duration_days' =>'string'
-	];
+	const TYPE = Course::JOB_GUARANTEE;
 
-	public function sluggable(): array
+	// The admin form calls the price "fees"
+	protected function fees(): Attribute
 	{
-		return [
-			'slug' => [
-				'source' => 'name',
-			]
-		];
+		return Attribute::make(
+			get: fn ($value, array $attributes) => $attributes['price'] ?? null,
+			set: fn ($value) => ['price' => $value],
+		);
+	}
+
+	public function getFillable()
+	{
+		return array_merge(parent::getFillable(), ['fees']);
 	}
 
 	// Accessor for formatted salary range
@@ -109,17 +73,5 @@ class JobGuaranteeCourse extends Model
 	public function getFormattedOfflineFeesAttribute()
 	{
 		return $this->offline_fees ? '₹' . number_format($this->offline_fees, 0) : 'Not specified';
-	}
-
-	// Scope for active courses
-	public function scopeActive($query)
-	{
-		return $query->where('status', true);
-	}
-
-	// Scope for ordered courses
-	public function scopeOrdered($query)
-	{
-		return $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc');
 	}
 }

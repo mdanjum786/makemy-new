@@ -7,7 +7,7 @@
     <div class="panel">
         <h2 class="h4 mb-1">{{ $program->title }}</h2>
         @if($program->subtitle)<p>{{ $program->subtitle }}</p>@endif
-        <div class="line"><span>Name</span><strong class="text-break text-end">{{ $user->name }}</strong></div>
+        <div class="line"><span>Name</span><strong class="text-break text-end">{{ $enquiry->name ?? $user->name }}</strong></div>
         <div class="line"><span>Email address</span><strong class="text-break text-end">{{ $user->email }}</strong></div>
         @if($program->fee > 0)
         <div class="line"><span>{{ $program->fee_label ?? 'Enrolment fee' }}</span><strong class="price">₹{{ number_format($program->fee, 2) }}</strong></div>
@@ -55,7 +55,7 @@ document.getElementById('payNowBtn')?.addEventListener('click', function() {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
                     body: JSON.stringify({
-                        token,
+                        token:               data.token,
                         razorpay_order_id:   response.razorpay_order_id,
                         razorpay_payment_id: response.razorpay_payment_id,
                         razorpay_signature:  response.razorpay_signature
@@ -74,7 +74,7 @@ document.getElementById('payNowBtn')?.addEventListener('click', function() {
                 });
             },
             prefill: {
-                name:  @json($user->name),
+                name:  @json($enquiry->name ?? $user->name),
                 email: @json($user->email)
             },
             theme: { color: '#0646a0' },

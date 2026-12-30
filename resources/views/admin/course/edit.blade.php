@@ -41,13 +41,13 @@
 
 <hr>
 
-<form class="form" id="add-property-form">
+<form class="form" id="course-form">
 	@csrf
 	<div class="form-group">
 		<div class="form-row">
 			<div class="col error-parent">
 				<label>Name</label>
-				<input type="text" name="name" class="form-control" placeholder="Property Name" value="{{$course['name'] ?? '' }}">
+				<input type="text" name="name" class="form-control" placeholder="Course Name" value="{{$course['name'] ?? '' }}">
 				<div class="error-msg"></div>
 			</div>
 			
@@ -89,7 +89,7 @@
 			
             <div class="col error-parent">
 				<label>Category</label>
-				<select name="category_id" id="property-category" class="form-control">
+				<select name="category_id" id="course-category" class="form-control">
                     <option value="">Select Category</option>
                     @if(count($categories))
                     @foreach($categories as $category)
@@ -186,7 +186,7 @@
 		<div class="form-row">
 			<div class="col error-parent">
 				<label>Meta Title</label>
-				<input type="text" name="meta_title" class="form-control" placeholder="Meta Title" value="{{$property['meta_title'] ?? '' }}">
+				<input type="text" name="meta_title" class="form-control" placeholder="Meta Title" value="{{$course['meta_title'] ?? '' }}">
 				<div class="error-msg"></div>
 			</div>
 			
@@ -349,10 +349,9 @@ $(document).ready(function() {
             
         })
         
-   		$(document).on('submit', '#add-property-form', function(e){
+   		$(document).on('submit', '#course-form', function(e){
    			e.preventDefault();
    			var formData = new FormData(this);
-            formData.append('amenity', $('#amenities').val())
 			let _this = $(this);
    			$.ajax({
    				type:'POST',
@@ -374,7 +373,7 @@ $(document).ready(function() {
 						  text: res.msg,
 						 // footer: '<a href="#">Why do I have this issue?</a>'
 						});
-   						// $('#add-property-form')[0].reset();
+   						// $('#course-form')[0].reset();
 						// $('#preview').html('Image Preview')
    					}else{
    						Swal.fire({
@@ -517,7 +516,7 @@ $(document).ready(function() {
         }
         
         // Handle curriculum data before form submission
-        $('#add-property-form').on('submit', function() {
+        $('#course-form').on('submit', function() {
             // Process curriculum data
             const curriculumData = [];
             $('.curriculum-item').each(function() {

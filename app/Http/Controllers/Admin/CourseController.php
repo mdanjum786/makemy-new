@@ -4,13 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Amenity;
 use App\Models\Course;
-use App\Models\Region;
-use App\Models\Location;
-use App\Models\Developer;
 use App\Models\Category;
-use App\Models\Gallery;
 use App\Models\CourseCurriculum;
 use App\Models\User;
 use \Cviebrock\EloquentSluggable\Services\SlugService;
@@ -22,23 +17,15 @@ class CourseController extends Controller
 {
     //
 
-    // $property = Property::find(1);
-    // $property->amenities()->attach($amenityId);
-    //
-     //
-     //
-     public function index(){
-        $data['list'] = Course::with(['category'])->orderBy('id', 'desc')->get()->toArray();
-       // dd($data);
-        return view('admin.course.index', $data);
+    public function index(Request $request){
+        $type = array_key_exists((string) $request->type, Course::TYPES) ? $request->type : null;
+        $list = Course::with('category')->when($type, fn ($query) => $query->ofType($type))->orderBy('id', 'desc')->get();
+        $counts = Course::selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
+        return view('admin.course.index', compact('list', 'type', 'counts'));
     }
     public function create(Request $request){
-        // $regions = Region::with('location')->orderBy('id', 'desc')->get()->toArray();
-        // $developers = Developer::orderBy('id', 'desc')->get()->toArray();
         $categories = Category::orderBy('id', 'desc')->get()->toArray();
         $instructors = User::instructors()->orderBy('name')->get(['id','name'])->toArray();
-       // $amenities =  Amenity::orderBy('id', 'desc')->get()->toArray();
-        // dd($regions);
         
         return view('admin.course.create', compact( 'categories','instructors'));
     }
@@ -59,7 +46,6 @@ class CourseController extends Controller
                
                 'status' => 'required',
 
-                // 'amenites[]' => 'required'
             ]);
         
             if ($validator->fails()) {
@@ -132,7 +118,10 @@ class CourseController extends Controller
       
         $data['categories'] = Category::orderBy('id', 'desc')->get()->toArray();
         $instructors = User::instructors()->orderBy('name')->get(['id','name'])->toArray();
-        $course = Course::with('curriculums')->find($id);
+        $course = Course::with('curriculums')->findOrFail($id);
+        if ($course->type !== Course::COURSE) {
+            return redirect($course->edit_url);
+        }
         $data['course'] = $course->toArray();
         $data['instructors'] = $instructors;
       //dd($data);
@@ -153,7 +142,6 @@ class CourseController extends Controller
                   'feature_image' => 'image|mimes:jpeg,png,jpg,svg',
                  
                   'status' => 'required',
-                  // 'amenites[]' => 'required'
               ]);
           
               if ($validator->fails()) {
@@ -169,17 +157,10 @@ class CourseController extends Controller
             
                 
               
-              $course = Course::find($request['id']);
+              $course = Course::ofType(Course::COURSE)->findOrFail($request['id']);
             
               if($request->hasfile('feature_image')){
-                if(!empty($course->feature_image)){
-
-                
-                $existingImagePath = public_path('assets/images/course' . $course->feature_image);
-                if (file_exists($existingImagePath)) {
-                    unlink($existingImagePath);
-                }
-            }
+                $course->deleteImage();
                  $image = 'course-feature_image' . time() . '.' . $request->feature_image->extension();
                 $request->feature_image->move(public_path('assets/images/course'), $image);
                 $course->feature_image = $image;
@@ -258,22 +239,6 @@ class CourseController extends Controller
               ]);
           }
     }
-    private function upload_gallery(Request $request, $property_id){
-      
-
-        // Handle the uploaded images
-        if ($request->hasfile('images')) {
-            foreach ($request->file('images') as $image) {
-
-                $image_name = 'properties-' . time() . '.' . $request->image->extension();  
-                $image->move(public_path('assets/images/property'), $image_name);
-                // Store each image in the 'images' directory
-                $path = $image->store('images', 'public');
-                // Optionally, you can save the path to the database
-            }
-        }
-
-    }
     public function update_status(Request $request){
       $course = Course::find($request->id);
       if($course->status){
@@ -295,13 +260,7 @@ class CourseController extends Controller
         try {
             $course = Course::findOrFail($id);
             
-            // Delete the feature image if it exists
-            if (!empty($course->feature_image)) {
-                $imagePath = public_path('assets/images/course/' . $course->feature_image);
-                if (file_exists($imagePath)) {
-                    unlink($imagePath);
-                }
-            }
+            $course->deleteImage();
             
             // Delete related galleries
             $course->galleries()->delete();
@@ -339,13 +298,7 @@ class CourseController extends Controller
                     foreach ($courseIds as $id) {
                         $course = Course::find($id);
                         if ($course) {
-                            // Delete the feature image if it exists
-                            if (!empty($course->feature_image)) {
-                                $imagePath = public_path('assets/images/course/' . $course->feature_image);
-                                if (file_exists($imagePath)) {
-                                    unlink($imagePath);
-                                }
-                            }
+                            $course->deleteImage();
                             $course->galleries()->delete();
                             $course->delete();
                         }

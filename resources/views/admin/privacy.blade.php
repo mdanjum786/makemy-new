@@ -26,14 +26,13 @@
     </style>
 	<div style="display:flex;justify-content: space-between;">
 	<h5>Privacy Policy</h5>
-	<!-- <a href="{{route('admin.amenity.list')}}" class="btn btn-primary">View Amenity</a> -->
 	</div>
 
 <hr>
 
 
 
-<form class="form" id="add-amenity-form">
+<form class="form" id="privacy-form">
 	@csrf
 
 
@@ -84,7 +83,7 @@
         height:300
       });
    		
-   		$(document).on('submit', '#add-amenity-form', function(e){
+   		$(document).on('submit', '#privacy-form', function(e){
    			e.preventDefault();
    			var formData = new FormData(this);
 			let _this = $(this);
@@ -108,7 +107,7 @@
 						  text: res.msg,
 						 // footer: '<a href="#">Why do I have this issue?</a>'
 						});
-   						//$('#add-amenity-form')[0].reset();
+   						//$('#privacy-form')[0].reset();
 						//$('#preview').html('Image Preview')
    					}else{
    						Swal.fire({

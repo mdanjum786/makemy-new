@@ -27,7 +27,7 @@
  <div class="dashborad-box mb-0 stat">
                             <h4 class="heading pt-0">Enquiry</h4>
                             <div class="section-inforamation">
-                                <table class="table table-striped" id="my-properties">
+                                <table class="table table-striped" id="my-enquiries">
                                     <thead>
                                         <tr>
                                             <th>S.NO</th>
@@ -45,15 +45,15 @@
                                        @php
                                         $i = 1;
                                        @endphp
-                                        @foreach($enquiry_list as $property)
+                                        @foreach($enquiry_list as $enquiry)
                                           
                                             <tr>
                                                 <td>{{$i++}}</td>
-                                                <td>{{$property['name']}}</td>
-                                                <td>{{$property['contact_no']}}</td>
-                                                <td>{{$property['email']}}</td>
-                                                <td>{{$property['msg']}}</td>
-                                                <td>{{ \Carbon\Carbon::parse($property['created_at'])->format('d-m-Y H:i') }}</td>
+                                                <td>{{$enquiry['name']}}</td>
+                                                <td>{{$enquiry['contact_no']}}</td>
+                                                <td>{{$enquiry['email']}}</td>
+                                                <td>{{$enquiry['msg']}}</td>
+                                                <td>{{ \Carbon\Carbon::parse($enquiry['created_at'])->format('d-m-Y H:i') }}</td>
                                             </tr>
                                             @endforeach
                                         @endif
@@ -66,8 +66,8 @@
 @push('scripts')
 <script type="text/javascript">
 	$(function(){
-        let datatable = new DataTable('#my-properties');
-		//$('#my-properties').DataTable();
+        let datatable = new DataTable('#my-enquiries');
+		//$('#my-enquiries').DataTable();
 		
 	});
 </script>

@@ -301,7 +301,7 @@ class InternshipSeeder extends Seeder
             $enrollments[$key] = InternshipEnrollment::updateOrCreate(
                 [
                     'user_id'               => $d['user']->id,
-                    'internship_program_id' => $d['program']->id,
+                    'course_id' => $d['program']->id,
                 ],
                 array_filter([
                     'enquiry_id'           => $d['enquiry']->id,
@@ -332,7 +332,7 @@ class InternshipSeeder extends Seeder
             ['enrollment_id' => $enrollment->id],
             [
                 'user_id'                => $users['completed']->id,
-                'internship_program_id'  => $programs[0]->id,
+                'course_id' => $programs[0]->id,
                 'certificate_number'     => 'CERT-2026-00001',
                 'issued_by_company'      => 'MakeMyCareers Pvt. Ltd.',
                 'issued_by_name'         => 'Anjum Khan',

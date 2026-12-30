@@ -41,7 +41,7 @@
 
 <hr>
 
-<form class="form" id="add-property-form">
+<form class="form" id="blog-form">
 	@csrf
 	<div class="form-group">
 		<div class="form-row">
@@ -117,7 +117,7 @@
 		<div class="form-row">
 			<div class="col error-parent">
 				<label>Meta Title</label>
-				<input type="text" name="meta_title" class="form-control" placeholder="Meta Title" value="{{$property['meta_title'] ?? '' }}">
+				<input type="text" name="meta_title" class="form-control" placeholder="Meta Title" value="{{$course['meta_title'] ?? '' }}">
 				<div class="error-msg"></div>
 			</div>
 			
@@ -182,7 +182,7 @@ $(document).ready(function() {
             
         })
         
-   		$(document).on('submit', '#add-property-form', function(e){
+   		$(document).on('submit', '#blog-form', function(e){
    			e.preventDefault();
    			var formData = new FormData(this);
 			let _this = $(this);
@@ -206,7 +206,7 @@ $(document).ready(function() {
 						  text: res.msg,
 						 // footer: '<a href="#">Why do I have this issue?</a>'
 						});
-   						// $('#add-property-form')[0].reset();
+   						// $('#blog-form')[0].reset();
 						// $('#preview').html('Image Preview')
    					}else{
    						Swal.fire({

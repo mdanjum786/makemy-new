@@ -76,8 +76,6 @@
                                 <ul id="responsive">
                                 <li><a href="{{url('/')}}">Home</a>
                                     </li>
-                                    <li><a href="{{url('properties?type=rent')}}">Rent</a></li>
-                                <li><a href="{{url('properties?type=sale')}}">Sale</a></li>
                                 <li><a href="#">Blogs</a></li>
                                 <li><a href="#">Agents</a></li>                               
                                 
@@ -109,7 +107,6 @@
                             <ul>
                                 <li><a href="{{url('profile')}}"> Edit profile</a></li>
                                  @if(Auth::user()->role_id == 1 or Auth::user()->role_id == 2)
-                                <li><a href="{{url('add-property')}}"> Add Property</a></li>
                                 @endif
                                
                                 <li><a href="{{url('change-password')}}"> Change Password</a></li>

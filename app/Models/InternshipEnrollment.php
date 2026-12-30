@@ -14,7 +14,7 @@ class InternshipEnrollment extends Model
 
     protected $fillable = [
         'user_id',
-        'internship_program_id',
+        'course_id',
         'enquiry_id',
         'fee_paid',
         'razorpay_order_id',
@@ -44,7 +44,7 @@ class InternshipEnrollment extends Model
 
     public function program()
     {
-        return $this->belongsTo(InternshipProgram::class, 'internship_program_id');
+        return $this->belongsTo(InternshipProgram::class, 'course_id');
     }
 
     public function enquiry()

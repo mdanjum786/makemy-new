@@ -15,11 +15,6 @@ class SliderController extends Controller
     //
       //
 
-    // $property = Property::find(1);
-    // $property->amenities()->attach($amenityId);
-    //
-     //
-     //
      public function index(){
         $data['list'] = Slider::orderBy('id', 'desc')->get()->toArray();
        // dd($data);
@@ -39,7 +34,6 @@ class SliderController extends Controller
                
                 'status' => 'required',
 
-                // 'amenites[]' => 'required'
             ]);
         
             if ($validator->fails()) {
@@ -150,22 +144,6 @@ class SliderController extends Controller
                   'msg' => 'An error occurred while adding the Slider.',
               ]);
           }
-    }
-    private function upload_gallery(Request $request, $property_id){
-      
-
-        // Handle the uploaded images
-        if ($request->hasfile('images')) {
-            foreach ($request->file('images') as $image) {
-
-                $image_name = 'properties-' . time() . '.' . $request->image->extension();  
-                $image->move(public_path('assets/images/property'), $image_name);
-                // Store each image in the 'images' directory
-                $path = $image->store('images', 'public');
-                // Optionally, you can save the path to the database
-            }
-        }
-
     }
     public function update_status(Request $request){
       $slider = Slider::find($request->id);

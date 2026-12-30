@@ -6,9 +6,6 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\LocationController;
-use App\Http\Controllers\Admin\RegionController;
-use App\Http\Controllers\Admin\DeveloperController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\JobGuaranteeCourseController;
@@ -58,7 +55,6 @@ Route::get('/about-us', function () {
 // });
 #validateUsername
 
-Route::post('/wishlist', [FrontController::class, 'toggleWishlist'])->name('front.wishlist');
 Route::get('/course', [FrontController::class, 'course_list'])->name('front.course.list');
 Route::get('/course/{slug}', [FrontController::class, 'course_detail'])->name('front.course.detail');
 
@@ -69,7 +65,6 @@ Route::post('/job-guarantee-course/register', [FrontController::class, 'job_guar
 // Blog routes
 Route::get('/blog', [FrontController::class, 'blog_list'])->name('front.blog.list');
 Route::get('/blog/{slug}', [FrontController::class, 'blog_detail'])->name('front.blog.detail');
-Route::post('/property-enquiry', [FrontController::class, 'property_enquiry'])->name('front.property_enquiry');
 Route::get('/verified-user',  [FrontController::class, 'verified_user'])->name('front.user.verified-user');
 Route::get('/forget-password',  [FrontController::class, 'forget_password'])->name('front.user.forget-password');
 Route::get('/privacy-policy',  [FrontController::class, 'privacy_policy'])->name('front.privacy-policy');
@@ -89,12 +84,8 @@ Route::get('/validate-email',[FrontController::class, 'validateEmail'])->name('f
 Route::get('/verify/{token}',[FrontController::class, 'verifyUserByToken'])->name('front.verifyUserByToken');
 
 Route::get('/',[FrontController::class, 'index'])->name('home');
-// Old property pages: their tables no longer exist, so visitors go to the courses instead
-Route::redirect('/detail/{slug}', '/course')->name('front.detail');
-Route::redirect('/properties', '/course')->name('front.list');
 
 Route::post('auth-user',[FrontController::class, 'userAuth'])->name('front.auth-user');
-//propertyList
 Route::get('/login',[FrontController::class, 'login'])->name('front.login');
 Route::get('/register',[FrontController::class, 'register'])->name('front.register');
 Route::post('/user-register',[FrontController::class, 'userRegister'])->name('front.userRegister');
@@ -158,34 +149,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin.auth'], function(){
     Route::get('/category',  [CategoryController::class, 'index'])->name('admin.category.list');
     Route::post('/category/store',  [CategoryController::class, 'store'])->name('admin.category.store');
     Route::post('/category/update',  [CategoryController::class, 'update'])->name('admin.category.update');
-    //Location
 
-      //location
-      Route::get('/location/create',  [LocationController::class, 'create'])->name('admin.location.add');
-      Route::get('/location/edit/{id}',  [LocationController::class, 'edit'])->name('admin.location.edit');
-      Route::get('/location',  [LocationController::class, 'index'])->name('admin.location.list');
-      Route::post('/location/store',  [LocationController::class, 'store'])->name('admin.location.store');
-      Route::post('/location/update',  [LocationController::class, 'update'])->name('admin.location.update');
-
-       //region
-       Route::get('/region/create',  [RegionController::class, 'create'])->name('admin.region.add');
-       Route::get('/region/edit/{id}',  [RegionController::class, 'edit'])->name('admin.region.edit');
-       Route::get('/region',  [RegionController::class, 'index'])->name('admin.region.list');
-       Route::post('/region/store',  [RegionController::class, 'store'])->name('admin.region.store');
-       Route::post('/region/update',  [RegionController::class, 'update'])->name('admin.region.update');
-
-       //Developer
-       Route::get('/developer/create',  [DeveloperController::class, 'create'])->name('admin.developer.add');
-       Route::get('/developer/edit/{id}',  [DeveloperController::class, 'edit'])->name('admin.developer.edit');
-       Route::get('/developer',  [DeveloperController::class, 'index'])->name('admin.developer.list');
-       Route::post('/developer/store',  [DeveloperController::class, 'store'])->name('admin.developer.store');
-       Route::post('/developer/update',  [DeveloperController::class, 'update'])->name('admin.developer.update');
-     //Amenity (handled by ClientController)
-     Route::get('/amenity/create',  [ClientController::class, 'create'])->name('admin.amenity.add');
-     Route::get('/amenity/edit/{id}',  [ClientController::class, 'edit'])->name('admin.amenity.edit');
-     Route::get('/amenity',  [ClientController::class, 'index'])->name('admin.amenity.list');
-     Route::post('/amenity/store',  [ClientController::class, 'store'])->name('admin.amenity.store');
-     Route::post('/amenity/update',  [ClientController::class, 'update'])->name('admin.amenity.update');
      
      //Client
      Route::get('/client/create',  [ClientController::class, 'create'])->name('admin.client.add');
@@ -194,7 +158,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin.auth'], function(){
      Route::post('/client/store',  [ClientController::class, 'store'])->name('admin.client.store');
      Route::post('/client/update',  [ClientController::class, 'update'])->name('admin.client.update');
 
-    //Property
+    //Course
     Route::get('/course/create',  [CourseController::class, 'create'])->name('admin.course.add');
     Route::get('/course/edit/{id}',  [CourseController::class, 'edit'])->name('admin.course.edit');
     Route::get('/course',  [CourseController::class, 'index'])->name('admin.course.list');
@@ -227,7 +191,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin.auth'], function(){
          ->name('admin.job-guarantee-course.restore');
 
 
-     //Property
+    //Blog
     Route::get('/blog/create',  [BlogController::class, 'create'])->name('admin.blog.add');
     Route::get('/blog/edit/{id}',  [BlogController::class, 'edit'])->name('admin.blog.edit');
     Route::get('/blog',  [BlogController::class, 'index'])->name('admin.blog.list');
@@ -378,7 +342,6 @@ Route::group( ['middleware' => 'front.auth'], function(){
   Route::post('/upload-resume',  [FrontController::class, 'upload_resume'])->name('front.upload-resume');
   Route::post('/delete-resume',  [FrontController::class, 'delete_resume'])->name('front.delete-resume');
   Route::get('/enquiry-form',  [FrontController::class, 'enquiry_form'])->name('front.enquiry-form');
-  Route::redirect('/wishlist', '/dashboard')->name('front.fav_list');
 
   // Internship: user dashboard & certificate
   Route::get('/my-internships', [FrontController::class, 'my_internships'])->name('front.internship.my-internships');

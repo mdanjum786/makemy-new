@@ -2,61 +2,56 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Concerns\HasCourseType;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
-class InternshipProgram extends Model
+/**
+ * Rows of the courses table with type "internship".
+ *
+ * The internship pages and forms say title, banner_image and fee.
+ * In the table these are name, feature_image and price, the same as every other course.
+ */
+class InternshipProgram extends Course
 {
-    use HasFactory, SoftDeletes;
+    use HasCourseType;
 
-    protected $table = 'internship_programs';
+    const TYPE = Course::INTERNSHIP;
 
-    protected $fillable = [
-        'title',
-        'slug',
-        'banner_image',
-        'subtitle',
-        'description',
-        'features',
-        'benefits',
-        'faqs',
-        'internship_types',
-        'interns_trained',
-        'placement_rate',
-        'partner_companies',
-        'avg_rating',
-        'fee',
-        'fee_label',
-        'meta_title',
-        'meta_keywords',
-        'meta_description',
-        'status',
-        'sort_order',
-    ];
-
-    protected $casts = [
-        'features'          => 'array',
-        'benefits'          => 'array',
-        'faqs'              => 'array',
-        'internship_types'  => 'array',
-        'status'            => 'boolean',
-        'fee'               => 'decimal:2',
-    ];
-
-    public function scopeActive($query)
+    public function getFillable()
     {
-        return $query->where('status', true);
+        return array_merge(parent::getFillable(), ['title', 'banner_image', 'fee']);
     }
 
-    public function scopeOrdered($query)
+    protected function title(): Attribute
     {
-        return $query->orderBy('sort_order')->orderBy('created_at', 'desc');
+        return $this->sameAs('name');
+    }
+
+    protected function bannerImage(): Attribute
+    {
+        return $this->sameAs('feature_image');
+    }
+
+    protected function fee(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value, array $attributes) => number_format((float) ($attributes['price'] ?? 0), 2, '.', ''),
+            set: fn ($value) => ['price' => $value ?: 0],
+        );
+    }
+
+    // No return type: Laravel would take it for a field of its own
+    private function sameAs(string $column)
+    {
+        return Attribute::make(
+            get: fn ($value, array $attributes) => $attributes[$column] ?? null,
+            set: fn ($value) => [$column => $value],
+        );
     }
 
     public function enrollments()
     {
-        return $this->hasMany(\App\Models\InternshipEnrollment::class);
+        return $this->hasMany(InternshipEnrollment::class, 'course_id');
     }
 
     public function hasFee(): bool

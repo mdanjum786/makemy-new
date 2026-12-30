@@ -37,7 +37,7 @@ class CourseCurriculumController extends Controller
     public function create(Request $request)
     {
         $courseId = $request->get('course_id');
-        $courses = Course::where('status', 1)->get();
+        $courses = Course::ofType(Course::COURSE)->where('status', 1)->get();
         
         return view('admin.course-curriculum.create', compact('courses', 'courseId'));
     }
@@ -94,7 +94,7 @@ class CourseCurriculumController extends Controller
      */
     public function edit(CourseCurriculum $courseCurriculum)
     {
-        $courses = Course::where('status', 1)->get();
+        $courses = Course::ofType(Course::COURSE)->where('status', 1)->get();
         return view('admin.course-curriculum.edit', compact('courseCurriculum', 'courses'));
     }
 
